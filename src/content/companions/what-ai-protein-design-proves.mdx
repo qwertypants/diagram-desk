@@ -1,0 +1,15 @@
+---
+title: "What does an AI protein-design experiment prove?"
+description: "The model generated a protein shape, but specialist models helped turn it into a sequence and select candidates for lab tests."
+diagram: "what-ai-protein-design-proves"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+An AI protein-design result is best read as a chain of contributions. In OpenAI's November 2026 preprint, GPT-6.2 generated minibinder shapes for marked target sites. SolubleMPNN proposed eight amino-acid sequences for each shape, and three specialist structure-prediction models helped select candidates before a lab screen.
+
+Follow the diagram from the target to the assay. The final count—35 binders among 322 selected designs—shows that some candidates from this pipeline attached to their intended targets in the reported experiments. The filter matters: the count describes the subset that passed structural criteria and was sent for testing, not every shape the general model proposed.
+
+<DiagramEmbed slug="what-ai-protein-design-proves" title="What does an AI protein-design experiment prove?" heading="Follow the evidence chain" cue="Start with the target and follow every handoff to the assay. The stop path marks candidates that were not included in the lab-tested count." companion={true} />
+
+Binding is a meaningful early result, but it does not show that a protein blocks a biological process, works as a medicine, or is safe. The company-authored preprint has not been independently replicated in the cited sources. Read the [full lesson](../../articles/what-ai-protein-design-proves/) for the methods, separate sequence-design experiment, and evidence limits.

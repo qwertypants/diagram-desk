@@ -1,0 +1,57 @@
+---
+title: "What does an AI protein-design experiment prove?"
+description: "Follow one protein-design campaign from a model-generated shape through specialist filters to the lab, and separate binding evidence from drug claims."
+pubDate: "2026-11-30"
+topic: "AI systems"
+tags: ["AI research", "protein design", "evaluation", "evidence"]
+difficulty: "Intermediate"
+objectives: ["Trace the stages in a reported AI protein-design campaign.", "Separate what the general model generated from what specialist models added.", "State what a binding screen establishes and what it leaves open."]
+takeaways: ["A lab hit can validate a model-generated part of a design pipeline without showing that the model designed a working protein end to end or produced a useful medicine."]
+diagram: "what-ai-protein-design-proves"
+legacyIds: []
+related: ["protein-data-filtering", "what-ai-chip-design-tests-prove", "when-agent-use-counts-as-progress"]
+reviewed: "2026-11-30"
+reviewBy: "2027-05-30"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+When a paper says an AI model designed a protein, ask **which part did the model generate, and what did the experiment test?** A protein design can pass through several distinct stages: proposing a three-dimensional shape, choosing the amino-acid sequence that may fold into it, predicting whether that design looks plausible, and checking a manufactured sample in a lab. Evidence from the final stage is valuable, but it does not automatically belong to every earlier stage.
+
+As of November 2026, OpenAI's preprint reports both computer benchmarks and wet-lab tests of a pre-release GPT-6.2 model. Its first minibinder campaign is a useful case study because it gives a concrete count at the end of a long pipeline: **35 of 322 screened designs bound their intended targets**. To interpret that result, trace what each system contributed before those 322 reached the lab.
+
+## Follow the first campaign from shape to assay
+
+Read the diagram left to right, starting with a target protein and a marked binding site. GPT-6.2 generated a backbone: a proposed three-dimensional scaffold for a small protein intended to attach at that site. It did not produce the amino-acid sequence used in this campaign. A specialist model called SolubleMPNN proposed eight sequences for each backbone.
+
+Three other specialist models then helped choose which candidates were worth making. A candidate was eligible only if at least two of ESMFold2, Boltz-2, and OpenDDE met the campaign's structural criteria. From that eligible pool, the researchers ranked designs by predicted interface score and selected 322 for testing. Designs that failed the screen—and eligible designs that were not selected—do not appear in the reported lab denominator. The headline rate therefore describes the selected set, not every proposed or eligible candidate.
+
+<DiagramEmbed slug="what-ai-protein-design-proves" title="What does an AI protein-design experiment prove?" heading="Trace the tested design" cue="Follow the target through backbone generation, sequence proposals, specialist-model filtering, and the final binding screen. The branch that stops at filtering is a real evidence boundary: it is not part of the lab-tested denominator." />
+
+The preprint says Onava tested 322 selected minibinders across five targets. Thirty-five were classified as binders, a reported hit rate of 10.9%. That is evidence that some GPT-generated shapes could be turned into sequences and tested proteins that bound their intended targets under this workflow. It is **not** a 10.9% success rate for every design prompt, every target, or an unfiltered set of model outputs. The specialist sequence generator, predictor-based selection, and experiment all shaped which candidates were counted.
+
+## Keep the two experiments separate
+
+The paper also reports a different campaign called inverse folding. There, the model received a protein backbone and designed new sequences for it. Some backbones came from earlier confirmed binders; others came from GPT-6.2's earlier work. The authors report 123 binding hits across five targets in that separate campaign. That number must not be added to the 35 hits above or treated as the same kind of de novo test: the inputs and model contribution were different.
+
+This distinction is a useful way to read claims about “intrinsic” model abilities. The report uses that term for tasks the general model performed with reasoning and code without calling pretrained specialist protein models. It reports a real capability at the backbone-generation stage, and separately at sequence redesign. Yet its first wet-lab pipeline still used SolubleMPNN for sequences and three specialist structure-prediction models to filter candidates. The paper explicitly says those results do not establish end-to-end de novo minibinder design without specialist-model help.
+
+## Binding is a useful result, not a medicine
+
+A positive binding screen says that the tested protein attached to the intended target in the assay. The OpenAI report describes single-dose binding screens and separate dose-response measurements for characterizing affinity. It does not show that each binder blocks the target's biological activity, behaves selectively among related proteins, stays stable, works in cells or animals, or is safe and effective in people. The authors list potency, developability, specificity, and immunogenicity as further work.
+
+The denominator matters too. A candidate had to pass the predictor-based structural gate and then be selected from the ranked eligible pool. That is a sensible way to spend laboratory effort, but it means the reported rate measures only the selected set. The headline result does not tell us how many candidates were filtered out or left unselected, or how the assay would perform on a different target set. OpenAI also cautions that hit rates from its RFdiffusion comparison are sensitive to selection rules and the definition of a hit, so comparing percentages across papers without matching those choices would mislead.
+
+For a fast review of another AI-biology claim, write down five items before repeating its headline: **input, model-generated object, specialist tools, selection rule, and experimental endpoint**. Then copy the denominator and the exact assay outcome. If a paper says “designed a protein,” that checklist shows whether the evidence is for a shape, a sequence, a binder in a dish, or a therapeutic result.
+
+A simpler benchmark may be enough when the claim is only that a model can propose plausible structures or sequences. A wet-lab campaign is needed to support claims about physical binding; cell, animal, and clinical studies would be needed for progressively stronger biological and medical claims. The strongest practical takeaway is not that one stage makes the rest unnecessary: inspect the handoffs, because the end result belongs to the whole pipeline that produced and selected it.
+
+## Sources
+
+- OpenAI, [“GPT-6 models demonstrate intrinsic protein-design capabilities”](https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/), November 24, 2026; checked November 30, 2026. The company page links to the preprint and summarizes its lab campaigns and limitations.
+- Uehara et al., [“GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models”](https://cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf), preprint dated November 24, 2026; checked November 30, 2026. Company-authored; no journal publication or revision history was visible at the time checked. Methods §2.5, §3.3.1, and §8.3 support the two wet-lab workflows and selection rules.
+- Watson et al., [“De novo design of protein structure and function with RFdiffusion”](https://doi.org/10.1038/s41586-023-06415-8), *Nature* 620, published online July 11, 2023. Used only as a named specialized backbone-design comparator; its hit rate is not directly compared here.
+- Dauparas et al., [“Robust deep learning-based protein sequence design using ProteinMPNN”](https://doi.org/10.1126/science.add2187), *Science* 378(6615), published online September 15, 2022. Primary background for specialist sequence-design methods.
+- Goverde et al., [“Computational design of soluble and functional membrane protein analogues”](https://doi.org/10.1038/s41586-024-07601-y), *Nature* 631, published June 19, 2024. Describes SolubleMPNN, the sequence generator used in the first campaign.
+
+The main evidence is a company-authored preprint and a partner-run lab campaign, not an independent replication. It establishes reported binding for a selected subset of designs in stated assays. It does not show autonomous end-to-end design, therapeutic value, or likely success on future targets.

@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "What does an AI protein-design experiment prove?",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-gpt6-protein-binder-20261130-030008/reader.html",
+    "views": [
+      {
+        "id": "design-pipeline",
+        "label": "Trace one design",
+        "focus": ["target", "gpt_backbone", "sequence_model", "structure_filter", "rank_select", "lab_screen"],
+        "note": "The tested object passes through several model and lab stages."
+      },
+      {
+        "id": "evidence-boundary",
+        "label": "Read the boundary",
+        "focus": ["structure_filter", "filtered_out", "rank_select", "not_selected", "lab_screen"],
+        "note": "Only selected candidates enter the 322-design binding screen."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "task", "label": "Design task" },
+    { "id": "generation", "label": "General model" },
+    { "id": "specialists", "label": "Specialist models", "variant": "exception" },
+    { "id": "lab", "label": "Laboratory evidence" },
+    { "id": "stop", "label": "Not sent to the lab", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "specify", "label": "Set the target", "fromCol": 0, "toCol": 0 },
+    { "id": "propose", "label": "Generate a candidate", "fromCol": 1, "toCol": 2, "variant": "emphasis" },
+    { "id": "select", "label": "Filter and select", "fromCol": 3, "toCol": 4, "variant": "security" },
+    { "id": "measure", "label": "Observe binding", "fromCol": 5, "toCol": 5 }
+  ],
+  "mainPath": ["target", "gpt_backbone", "sequence_model", "structure_filter", "rank_select", "lab_screen"],
+  "nodes": [
+    { "id": "target", "lane": "task", "col": 0, "type": "external", "label": "Target + site", "sublabel": "structure + hotspot" },
+    { "id": "gpt_backbone", "lane": "generation", "col": 1, "type": "backend", "label": "GPT-6.2", "sublabel": "proposes binder backbone" },
+    { "id": "sequence_model", "lane": "specialists", "col": 2, "type": "backend", "label": "SolubleMPNN", "sublabel": "8 sequences / backbone" },
+    { "id": "structure_filter", "lane": "specialists", "col": 3, "type": "security", "label": "Structure filter", "sublabel": "ESMFold2 · Boltz-2 · OpenDDE", "tag": "2 of 3 pass" },
+    { "id": "filtered_out", "lane": "stop", "col": 3, "type": "messagebus", "label": "Fails structural filter", "sublabel": "not eligible for ranking" },
+    { "id": "not_selected", "lane": "stop", "col": 5, "type": "messagebus", "label": "Eligible, not selected", "sublabel": "no lab result counted" },
+    { "id": "rank_select", "lane": "specialists", "col": 4, "type": "backend", "label": "Rank + select", "sublabel": "mean interface score" },
+    { "id": "lab_screen", "lane": "lab", "col": 5, "type": "backend", "label": "Onava binding screen", "sublabel": "322 tested · 35 hits · 10.9%" }
+  ],
+  "edges": [
+    { "id": "target-gpt", "from": "target", "to": "gpt_backbone", "label": "specify interface", "variant": "emphasis" },
+    { "id": "gpt-sequence", "from": "gpt_backbone", "to": "sequence_model", "label": "proposed shape", "variant": "default" },
+    { "id": "sequence-filter", "from": "sequence_model", "to": "structure_filter", "label": "score candidates", "variant": "default" },
+    { "id": "filter-stop", "from": "structure_filter", "to": "filtered_out", "label": "fails criteria", "variant": "security", "role": "error" },
+    { "id": "filter-rank", "from": "structure_filter", "to": "rank_select", "label": "eligible pool", "variant": "emphasis" },
+    { "id": "rank-lab", "from": "rank_select", "to": "lab_screen", "label": "chosen subset", "variant": "emphasis" },
+    { "id": "rank-not-selected", "from": "rank_select", "to": "not_selected", "label": "eligible, not chosen", "variant": "security", "role": "branch" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What GPT generated",
+      "items": [
+        "In this first de novo campaign, GPT-6.2 generated the backbone shape.",
+        "SolubleMPNN supplied the amino-acid sequences tested in the lab."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What a hit establishes",
+      "items": [
+        "Only selected designs reached Onava's binding screen; eligible designs were ranked before testing.",
+        "The reported 35/322 is the hit fraction in that selected subset, not a success rate for all generated or eligible designs.",
+        "Some candidates failed the structural gate; other eligible candidates were left out after ranking. The preprint's headline denominator is the 322 tested designs.",
+        "Binding alone does not establish specificity, biological activity, safety, or therapeutic value.",
+        "A separate inverse-folding campaign had different inputs and must not be combined with this 35/322 result."
+      ]
+    }
+  ]
+}

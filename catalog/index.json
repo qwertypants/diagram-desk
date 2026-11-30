@@ -1,5 +1,76 @@
 [
   {
+    "slug": "what-ai-protein-design-proves",
+    "type": "workflow",
+    "title": "What does an AI protein-design experiment prove?",
+    "file": "diagrams/what-ai-protein-design-proves.json",
+    "original": [],
+    "lesson": {
+      "summary": "In one reported campaign, GPT-generated protein backbones passed specialist sequence design, predictor filtering, ranking, and lab selection before 35 of 322 tested designs showed binding.",
+      "problem": "A lab hit can be overgeneralized into an end-to-end or therapeutic claim without tracing the stages and selection rules.",
+      "objectives": [
+        "Trace a reported design through shape generation, sequence proposals, candidate filtering, and lab testing.",
+        "Separate the first de novo campaign from a distinct sequence-design experiment.",
+        "State what a selected binding screen can and cannot establish."
+      ],
+      "walkthrough": [
+        {
+          "title": "Generate a shape",
+          "detail": "GPT-6.2 generated candidate minibinder backbones for target structures and specified binding sites."
+        },
+        {
+          "title": "Add and filter sequences",
+          "detail": "SolubleMPNN generated eight sequences per backbone; three specialist predictors screened them, and eligible designs were ranked before a subset was selected for testing."
+        },
+        {
+          "title": "Read the assay result",
+          "detail": "Onava screened 322 selected designs across five targets and classified 35 as binding positives."
+        },
+        {
+          "title": "Keep the claim bounded",
+          "detail": "The result supports binding for a selected subset in this workflow, not autonomous end-to-end design or therapeutic value."
+        }
+      ],
+      "decisions": [
+        "Record which system generated the structure and which system supplied the sequence.",
+        "Copy the candidate-selection rule and denominator before quoting a hit rate.",
+        "Treat binding as an experimental endpoint, not as proof of biological or clinical function."
+      ],
+      "failureModes": [
+        "Calling a GPT-generated backbone a fully GPT-designed experimental protein when a specialist model generated the tested sequence.",
+        "Treating 35 of 322 selected candidates as a general prompt-level success rate or as the rate among all eligible designs.",
+        "Combining the 35 de novo hits with 123 hits from a distinct inverse-folding campaign.",
+        "Inferring drug safety, efficacy, or target inhibition from binding alone."
+      ],
+      "takeaways": [
+        "A lab hit validates one candidate within its full design-and-selection pipeline; audit the handoffs before attributing the result to one model."
+      ],
+      "references": [
+        {
+          "title": "GPT-6 models demonstrate intrinsic protein-design capabilities",
+          "url": "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/"
+        },
+        {
+          "title": "GPT-6 as a Universal Foundation Model for Protein Biology: Beyond Specialized Models",
+          "url": "https://cdn.openai.com/pdf/gpt-6-a-universal-foundation-model-for-protein-biology.pdf"
+        },
+        {
+          "title": "De novo design of protein structure and function with RFdiffusion",
+          "url": "https://doi.org/10.1038/s41586-023-06415-8"
+        },
+        {
+          "title": "Robust deep learning-based protein sequence design using ProteinMPNN",
+          "url": "https://doi.org/10.1126/science.add2187"
+        },
+        {
+          "title": "Computational design of soluble and functional membrane protein analogues",
+          "url": "https://doi.org/10.1038/s41586-024-07601-y"
+        }
+      ],
+      "scope": "A visual reading of one company-authored preprint and its selected binding assays; no independent replication, drug development result, or end-to-end general success rate is claimed."
+    }
+  },
+  {
     "slug": "ai-evaluation",
     "type": "dataflow",
     "title": "AI System with evaluation",
