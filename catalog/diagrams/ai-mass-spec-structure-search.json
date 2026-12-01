@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Can an AI agent identify a molecule from its fragments?",
+    "output": ".archify/workflow-ai-mass-spec-20261201-030030/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "trace-evidence",
+        "label": "Trace the evidence",
+        "focus": ["spectrum", "agent", "cleanup", "library_search", "formula", "candidate_db", "fragment_check", "structure_check", "evidence_report", "chemist"],
+        "note": "Each tool adds evidence for a candidate structure."
+      },
+      {
+        "id": "find-the-stop",
+        "label": "Find the stop point",
+        "focus": ["library_search", "formula", "candidate_db", "fragment_check", "evidence_report", "ambiguous", "orthogonal_test", "chemist"],
+        "note": "If spectra cannot distinguish candidates, keep the result a hypothesis."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "input", "label": "Measured evidence" },
+    { "id": "agent", "label": "Agent and tool workflow" },
+    { "id": "evidence", "label": "Candidate evidence" },
+    { "id": "followup", "label": "Need more evidence" },
+    { "id": "review", "label": "Chemist review" }
+  ],
+  "phases": [
+    { "id": "prepare", "label": "Prepare the spectrum", "fromCol": 0, "toCol": 1 },
+    { "id": "search", "label": "Search and explain", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "decide", "label": "Stop or gather more", "fromCol": 4, "toCol": 4, "variant": "security" }
+  ],
+  "mainPath": ["spectrum", "agent", "cleanup", "library_search", "formula", "candidate_db", "fragment_check", "structure_check", "evidence_report", "chemist"],
+  "nodes": [
+    { "id": "spectrum", "lane": "input", "col": 0, "type": "external", "label": "MS/MS spectrum", "sublabel": "precursor + fragment peaks" },
+    { "id": "agent", "lane": "agent", "col": 0, "type": "backend", "label": "Antigravity agent", "sublabel": "routes the chemistry tools" },
+    { "id": "cleanup", "lane": "agent", "col": 1, "type": "backend", "label": "Prepare peaks", "sublabel": "remove noise; set tolerances" },
+    { "id": "library_search", "lane": "agent", "col": 2, "type": "database", "label": "GNPS / MoNA", "sublabel": "search reference spectra" },
+    { "id": "reference_match", "lane": "evidence", "col": 2, "type": "messagebus", "label": "Reference match", "sublabel": "known spectrum found" },
+    { "id": "formula", "lane": "agent", "col": 3, "type": "backend", "label": "Infer formula", "sublabel": "SIRIUS scores fragment trees" },
+    { "id": "candidate_db", "lane": "evidence", "col": 3, "type": "database", "label": "PubChem candidates", "sublabel": "same-formula isomers" },
+    { "id": "fragment_check", "lane": "agent", "col": 4, "type": "backend", "label": "Compare fragments", "sublabel": "MAGMa / MetFrag + losses" },
+    { "id": "structure_check", "lane": "evidence", "col": 4, "type": "backend", "label": "Check structure", "sublabel": "RDKit: graph, formula, mass" },
+    { "id": "evidence_report", "lane": "review", "col": 4, "type": "messagebus", "label": "Candidate + evidence", "sublabel": "ranked proposal, not certainty" },
+    { "id": "ambiguous", "lane": "followup", "col": 3, "type": "security", "label": "Still ambiguous", "sublabel": "tied isomers or no database hit" },
+    { "id": "orthogonal_test", "lane": "followup", "col": 3, "type": "backend", "label": "Measure another way", "sublabel": "NMR, retention, or ion mobility", "yOffset": 85 },
+    { "id": "chemist", "lane": "review", "col": 4, "type": "external", "label": "Chemist decides", "sublabel": "accept, defer, or test again", "yOffset": 85 }
+  ],
+  "edges": [
+    { "id": "spectrum-agent", "from": "spectrum", "to": "agent", "label": "request evidence", "variant": "default" },
+    { "id": "agent-clean", "from": "agent", "to": "cleanup", "label": "run tools", "variant": "emphasis" },
+    { "id": "clean-library", "from": "cleanup", "to": "library_search", "label": "search library", "variant": "default" },
+    { "id": "library-hit", "from": "library_search", "to": "reference_match", "label": "reference found", "variant": "emphasis" },
+    { "id": "library-miss", "from": "library_search", "to": "formula", "label": "no clear match", "variant": "default", "role": "branch" },
+    { "id": "match-report", "from": "reference_match", "to": "evidence_report", "label": "show reference", "variant": "default" },
+    { "id": "formula-candidates", "from": "formula", "to": "candidate_db", "label": "find same-formula isomers", "variant": "default" },
+    { "id": "candidates-fragments", "from": "candidate_db", "to": "fragment_check", "label": "compare predicted cleavages", "variant": "emphasis" },
+    { "id": "fragments-structure", "from": "fragment_check", "to": "structure_check", "label": "rank by peaks", "variant": "default" },
+    { "id": "structure-report", "from": "structure_check", "to": "evidence_report", "label": "report checks + gaps", "variant": "default" },
+    { "id": "report-chemist", "from": "evidence_report", "to": "chemist", "label": "review the evidence", "variant": "emphasis" },
+    { "id": "report-ambiguous", "from": "evidence_report", "to": "ambiguous", "label": "candidates still tie", "variant": "security", "role": "branch" },
+    { "id": "ambiguous-test", "from": "ambiguous", "to": "orthogonal_test", "label": "get new evidence", "variant": "security" },
+    { "id": "test-chemist", "from": "orthogonal_test", "to": "chemist", "label": "review again", "variant": "default", "role": "return" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What the reported test measured",
+      "items": [
+        "100 known compounds from a public MS/MS collection; weakly fragmented spectra were filtered out.",
+        "Three Gemini models; three attempts per spectrum. The report says exact identification rose from below 4% without internet or skills to about 97% with skills.",
+        "One-hour timeouts counted as failures; transient infrastructure and quota failures were excluded."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Where the answer must stop",
+      "items": [
+        "A valid formula and a large share of matched peak intensity do not prove one isomer is the real molecule.",
+        "An unknown molecule may be absent from databases; similar isomers may need NMR, retention time, or ion-mobility evidence.",
+        "The November 2026 performance figures are vendor-reported on known library compounds, not an independent de novo discovery study."
+      ]
+    }
+  ]
+}

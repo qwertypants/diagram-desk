@@ -1,0 +1,15 @@
+---
+title: "How an AI agent traces a molecule from its fragments"
+description: "See the evidence chain from tandem mass-spectrometry peaks to candidate structures, including the point where another experiment is needed."
+diagram: "ai-mass-spec-structure-search"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+A tandem mass spectrum records the masses of pieces made when an ionized molecule is broken apart. Those peaks can support a structure, but they do not always identify one uniquely. Google DeepMind's November 2026 Mass Spec Skills report describes an AI agent coordinating established tools: clean the peaks, search reference spectra, infer a formula when no good match exists, compare candidate molecules against likely fragments, and give a chemist an evidence report.
+
+<DiagramEmbed slug="ai-mass-spec-structure-search" title="Can an AI agent identify a molecule from its fragments?" heading="Trace a candidate back to measured peaks" cue="Start at the MS/MS spectrum and follow the library lookup. If no strong reference is found, follow formula inference into candidate ranking; finish at the ambiguity branch to see when another measurement is needed." companion={true} />
+
+The important boundary is the candidate list. The report's worked example ranked 845 structures with one formula, and multiple leaders explained the same 97.7% of summed peak intensity. That number measures peak coverage, not the chance that a particular isomer is correct. Some structures remain indistinguishable from this spectrum alone, and a genuinely new molecule may not appear in a database. In those cases, the agent should return a hypothesis for review and point to evidence such as NMR, retention time, or ion-mobility measurements that could separate the candidates.
+
+The reported near-97% exact-identification result was measured on 100 known, database-indexed compounds after weakly fragmented spectra were filtered out. It is not a result for discovering arbitrary unknown molecules. Read the [full lesson](../../articles/ai-mass-spec-structure-search/) for the benchmark setup, tool handoffs, and a reviewer checklist, and the [original DeepMind report](https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/).

@@ -1,5 +1,72 @@
 [
   {
+    "slug": "ai-mass-spec-structure-search",
+    "type": "workflow",
+    "title": "Can an AI agent identify a molecule from its fragments?",
+    "file": "diagrams/ai-mass-spec-structure-search.json",
+    "original": [],
+    "lesson": {
+      "summary": "An AI agent coordinates spectral-library search, formula inference, candidate retrieval, fragment matching, and structure checks to propose a molecule for chemist review.",
+      "problem": "A high peak-coverage score or ranked database candidate can be mistaken for proof of one exact molecular structure.",
+      "objectives": [
+        "Trace a molecular proposal from an MS/MS spectrum through reference search and structure checks.",
+        "Explain what the reported benchmark establishes and why it does not measure unknown-molecule discovery.",
+        "Identify when a spectrum leaves multiple structures unresolved and what additional evidence could help."
+      ],
+      "walkthrough": [
+        {
+          "title": "Search a reference",
+          "detail": "Compare the measured spectrum with public reference libraries; a clear match can identify a known compound."
+        },
+        {
+          "title": "Infer and retrieve",
+          "detail": "If no strong match appears, infer a formula and retrieve database structures with that formula."
+        },
+        {
+          "title": "Compare fragments",
+          "detail": "Check which candidate structures can explain the measured fragment peaks and validate formula and mass."
+        },
+        {
+          "title": "Stop at ambiguity",
+          "detail": "If isomers remain tied or a compound is absent from the database, report a hypothesis and request another measurement."
+        }
+      ],
+      "decisions": [
+        "Separate a library reference match from a formula-based candidate ranking.",
+        "Do not treat peak-intensity coverage as the probability that a structure is correct.",
+        "Check whether the test compounds were known and whether weak spectra were filtered before generalizing."
+      ],
+      "failureModes": [
+        "Calling peak coverage a confidence probability for one isomer.",
+        "Presenting a vendor benchmark on known, database-indexed compounds as de novo discovery.",
+        "Treating a chemically valid structure or formula match as proof that it is the measured molecule.",
+        "Ignoring tied isomers or compounds missing from reference databases."
+      ],
+      "takeaways": [
+        "A tool-using agent can assemble a traceable molecular hypothesis, but a ranked answer is not unique identification when the spectrum cannot distinguish the candidates."
+      ],
+      "references": [
+        {
+          "title": "From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity",
+          "url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/"
+        },
+        {
+          "title": "SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information",
+          "url": "https://doi.org/10.1038/s41592-019-0344-8"
+        },
+        {
+          "title": "matchms — processing and similarity evaluation of mass spectrometry data",
+          "url": "https://doi.org/10.21105/joss.02411"
+        },
+        {
+          "title": "Reproducible molecular networking of untargeted mass spectrometry data using GNPS",
+          "url": "https://doi.org/10.1038/s41596-020-0317-5"
+        }
+      ],
+      "scope": "A visual reading of a company-authored evaluation on filtered spectra from known compounds; it does not establish de novo discovery or uniquely resolve every isomer."
+    }
+  },
+  {
     "slug": "what-ai-protein-design-proves",
     "type": "workflow",
     "title": "What does an AI protein-design experiment prove?",

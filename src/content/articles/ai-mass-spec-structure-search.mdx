@@ -1,0 +1,58 @@
+---
+title: "Can an AI agent identify a molecule from its fragments?"
+description: "Follow how an AI assistant combines MS/MS peaks, chemistry tools, and public databases—and why a ranked structure is still a hypothesis."
+pubDate: "2026-12-01"
+topic: "AI systems"
+tags: ["AI agents", "AI for science", "mass spectrometry"]
+difficulty: "intermediate"
+objectives: ["Trace a molecular proposal from a fragment spectrum through reference search and structure checks.", "Explain what the reported benchmark establishes and why it does not measure unknown-molecule discovery.", "Identify when a spectrum leaves multiple structures unresolved and what additional evidence could help."]
+takeaways: ["An AI-generated structure is only as strong as its reference, formula, and fragment evidence; when isomers remain indistinguishable, keep it a hypothesis and seek another measurement."]
+diagram: "ai-mass-spec-structure-search"
+legacyIds: []
+related: ["ai-evaluation", "when-agent-use-counts-as-progress", "what-ai-protein-design-proves"]
+reviewed: "2026-12-01"
+reviewBy: "2027-06-01"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+When a mass spectrometer breaks a molecule into smaller pieces, it records the masses of those charged fragments. The resulting spectrum can narrow down what the molecule might be, but it does not directly reveal the full structure. A tool-using AI agent can help assemble the clues; the important review question is whether each proposed structure is tied to evidence in the peaks, or is simply the top answer in a database search.
+
+On November 25, 2026, Google DeepMind described Mass Spec Skills for Antigravity, an agent workflow that combines established chemistry programs with public spectral libraries and molecule databases. Its report is a useful example of a larger engineering idea: an agent can coordinate specialized tools and make their evidence easier to review, while the tools—not the language model alone—supply much of the calculation. The report is vendor-authored, and its results need to be read within the limits of the test set.
+
+## Follow one spectrum through the evidence
+
+Start at the measured fragment peaks. Follow the library lookup first; if no strong reference match appears, trace the fallback through formula inference, candidate retrieval, fragment comparison, and chemical validation. The lower branch shows where the workflow should stop and ask for more data.
+
+<DiagramEmbed slug="ai-mass-spec-structure-search" title="Can an AI agent identify a molecule from its fragments?" heading="Trace a candidate back to measured peaks" cue="Start at the MS/MS spectrum. Follow cleanup and reference lookup; if no strong spectrum match exists, follow the formula and candidate path. Finish at the ambiguity branch to see when another measurement is needed." />
+
+In tandem mass spectrometry, the instrument first records a precursor ion, then breaks it into smaller fragments and measures their mass-to-charge ratios. The pattern is a kind of chemical fingerprint, but different structures can produce similar patterns. A spectral library can provide a known molecule when a recorded reference spectrum matches. If it does not, the workflow has to infer a molecular formula and compare candidate structures with the fragments they could plausibly produce.
+
+DeepMind's example starts with a negative-mode precursor peak at *m/z* 395.1387. The workflow derives a neutral mass, uses SIRIUS to infer a formula from the mass and fragments, then searches PubChem for candidate structures with that formula. The report says it ranked 845 isomers. Fragmentation tools and neutral-loss checks explain how each candidate might account for the observed peaks; RDKit then checks whether the proposed molecule is chemically valid and consistent with its formula and mass.
+
+The strongest-looking peak match still needs a careful reading. In the report's example, several leading structures explain 14 of 19 preprocessed peaks, representing 97.7% of summed fragment intensity. That percentage describes how much measured intensity those fragments account for. It is not a 97.7% probability that a particular structure is correct. The report uses likely cleavage chemistry to compare candidates that fit the same peaks.
+
+This is why the agent's report matters: a useful result should preserve the precursor mass, formula, matched peaks, candidate list, and assumptions, so a chemist can see how the proposal was assembled. The model can route work and explain a result; it cannot make ambiguous measurements more informative by sounding certain.
+
+## What the benchmark does—and does not—show
+
+DeepMind compared three Gemini models under three conditions: no internet or Mass Spec Skills, internet access without the packaged skills, and internet access plus those skills. The report says exact identification stayed below 4% without internet or skills and reached around 97% with the skills. The test used 100 compounds sampled from the Enamine REAL MS/MS collection in MoNA, with structures also available in PubChem. Each spectrum was attempted three times; spectra with too little fragmentation were removed before testing. A run exceeding one hour counted as a failure, while transient infrastructure and quota errors were excluded.
+
+That comparison supports a bounded lesson: for these known compounds, pairing the agent with prepared chemistry tools and public data worked much better than asking a model to infer structures from peak lists alone or improvise its own database scripts. It does not tell us how often the system can discover a genuinely new molecule, because the benchmark compounds were already identified and their structures were in a database. The report is a company-authored product evaluation dated November 25, 2026; the checked page did not link a paper or show a revision history as of December 2026, and I found no independent replication of its 97% figure.
+
+## When the spectrum cannot decide
+
+Some isomers break apart in nearly the same way. A molecular formula and a high fragment-match score may leave two structures tied; mirror-image molecules are a particularly clear example. If the candidate is absent from public databases, the agent can still offer a formula and partial structural clues, but it cannot retrieve a known identity that is not there. The next step may be an orthogonal measurement such as nuclear magnetic resonance (NMR), chromatographic retention time, or ion mobility.
+
+For a reviewer, the practical check is to ask what the workflow actually measured: Was the precursor mass consistent with the formula? Which fragments and neutral losses support the candidate? Were competing isomers compared? Does the data distinguish them, or only rank them? If not, record the top structure as a hypothesis and request the measurement that separates the alternatives.
+
+A simpler library search is enough when a high-quality reference spectrum clearly matches and the task is to identify a known compound. The longer tool chain is valuable when no reference is available and multiple candidate structures need to be compared. As of December 2026, the reported result is an AI-assisted workflow for finding known molecules in a filtered spectral benchmark—not a validated way to discover new drug candidates from arbitrary samples.
+
+## Sources
+
+- Google DeepMind, [*From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity*](https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/), November 25, 2026. Vendor report and benchmark description; no linked paper or revision history appeared on the checked page as of December 2026.
+- Dührkop et al., [*SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information*](https://doi.org/10.1038/s41592-019-0344-8), *Nature Methods*, published March 18, 2019. Describes formula and fragmentation-tree analysis.
+- Huber et al., [*matchms — processing and similarity evaluation of mass spectrometry data*](https://doi.org/10.21105/joss.02411), *Journal of Open Source Software* 5(52), published August 31, 2020. Describes open-source spectrum preprocessing and similarity scoring.
+- Aron et al., [*Reproducible molecular networking of untargeted mass spectrometry data using GNPS*](https://doi.org/10.1038/s41596-020-0317-5), *Nature Protocols* 15, 1954–1991, 2020. Documents a reproducible workflow using public tandem mass-spectrometry data and infrastructure.
+
+The diagram follows the agent/tool evidence chain and the reported benchmark scope. It does not show the instrument chemistry, establish a candidate's biological activity, or turn a ranked structure into an experimentally confirmed identification.
