@@ -1,0 +1,87 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "What does a CellGemma experiment prove?",
+    "output": ".archify/workflow-cellgemma-evidence-20261202/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "follow-evidence",
+        "label": "Follow the evidence",
+        "focus": ["training", "baseline", "cell", "perturbation", "model", "residual", "benchmark", "screen", "assay", "outcome", "claim"],
+        "note": "Each step asks a different question about what the model establishes."
+      },
+      {
+        "id": "inspect-failure",
+        "label": "Inspect the failure",
+        "focus": ["screen", "compound", "assay", "gpnmb", "responsive", "no_killing", "claim"],
+        "note": "TPC-1 gained the surface marker without the predicted functional benefit."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "data", "label": "Measured training data" },
+    { "id": "model", "label": "Prediction" },
+    { "id": "evaluation", "label": "Held-out comparison" },
+    { "id": "experiment", "label": "Prospective lab test" },
+    { "id": "claim", "label": "What the result supports" }
+  ],
+  "phases": [
+    { "id": "predict", "label": "Predict beyond the mean", "fromCol": 0, "toCol": 2 },
+    { "id": "screen", "label": "Prioritize a test", "fromCol": 3, "toCol": 4, "variant": "emphasis" },
+    { "id": "bound", "label": "Keep the claim bounded", "fromCol": 5, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["training", "baseline", "model", "residual", "benchmark"],
+  "nodes": [
+    { "id": "training", "lane": "data", "col": 0, "type": "database", "label": "10 data sets", "sublabel": "564m cell profiles" },
+    { "id": "cell", "lane": "data", "col": 1, "type": "external", "label": "Cell state", "sublabel": "ranked genes" },
+    { "id": "perturbation", "lane": "data", "col": 1, "type": "external", "label": "Intervention", "sublabel": "drug / gene / signal", "yOffset": 84 },
+    { "id": "baseline", "lane": "model", "col": 1, "type": "backend", "label": "Population mean", "sublabel": "shared shift", "yOffset": -88 },
+    { "id": "model", "lane": "model", "col": 2, "type": "backend", "label": "CellGemma", "sublabel": "cell-specific change" },
+    { "id": "residual", "lane": "model", "col": 3, "type": "messagebus", "label": "Gene residual", "sublabel": "up / down from mean" },
+    { "id": "benchmark", "lane": "evaluation", "col": 3, "type": "backend", "label": "32 held-out tests", "sublabel": "49% vs 33% recovery" },
+    { "id": "screen", "lane": "experiment", "col": 4, "type": "backend", "label": "Virtual screen", "sublabel": "19.9k genes + 15k drugs" },
+    { "id": "compound", "lane": "experiment", "col": 5, "type": "messagebus", "label": "NVP-BHG712", "sublabel": "prioritized candidate" },
+    { "id": "assay", "lane": "experiment", "col": 5, "type": "backend", "label": "3 cell lines", "sublabel": "GPNMB, then CAR-T", "yOffset": 86 },
+    { "id": "gpnmb", "lane": "claim", "col": 5, "type": "backend", "label": "GPNMB rose in 3 lines", "sublabel": "measured surface marker", "yOffset": -124 },
+    { "id": "responsive", "lane": "claim", "col": 5, "type": "security", "label": "CAR-T killing in 2", "sublabel": "B-CPAP + IHH-4", "yOffset": -42 },
+    { "id": "no_killing", "lane": "claim", "col": 5, "type": "security", "label": "TPC-1: no added killing", "sublabel": "marker did not guarantee function", "yOffset": 43 },
+    { "id": "claim", "lane": "claim", "col": 5, "type": "external", "label": "Prioritize experiments", "sublabel": "not a clinical treatment claim", "yOffset": 126 }
+  ],
+  "edges": [
+    { "id": "training-baseline", "from": "training", "to": "baseline", "label": "estimate mean", "variant": "default" },
+    { "id": "baseline-model", "from": "baseline", "to": "model", "label": "condition", "variant": "default" },
+    { "id": "cell-model", "from": "cell", "to": "model", "label": "cell state", "variant": "emphasis" },
+    { "id": "perturb-model", "from": "perturbation", "to": "model", "label": "intervention", "variant": "default" },
+    { "id": "model-residual", "from": "model", "to": "residual", "label": "predict shifts", "variant": "emphasis" },
+    { "id": "residual-benchmark", "from": "residual", "to": "benchmark", "label": "test held-out data", "variant": "default" },
+    { "id": "model-screen", "from": "model", "to": "screen", "label": "rank candidates", "variant": "emphasis" },
+    { "id": "screen-compound", "from": "screen", "to": "compound", "label": "select candidate", "variant": "default" },
+    { "id": "compound-assay", "from": "compound", "to": "assay", "label": "test with CAR-T", "variant": "default" },
+    { "id": "assay-gpnmb", "from": "assay", "to": "gpnmb", "label": "measure marker", "variant": "default" },
+    { "id": "gpnmb-responsive", "from": "gpnmb", "to": "responsive", "label": "functional response in two", "variant": "emphasis" },
+    { "id": "gpnmb-no-killing", "from": "gpnmb", "to": "no_killing", "label": "TPC-1 did not respond", "variant": "security", "role": "error" },
+    { "id": "responsive-claim", "from": "responsive", "to": "claim", "label": "lab proof of concept", "variant": "default" },
+    { "id": "no-killing-claim", "from": "no_killing", "to": "claim", "label": "preserve the failure", "variant": "security", "role": "branch" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Read the benchmark carefully",
+      "items": [
+        "49% is normalized recovery of achievable signal on the authors' held-out settings, not 49% accuracy or clinical success.",
+        "The simple population mean-shift baseline recovered 33%; comparison is part of the evidence, not proof that the model generalizes everywhere."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Stop at the tested boundary",
+      "items": [
+        "The report is a Google DeepMind preprint dated December 1, 2026; the prospective work used established thyroid cancer cell lines and two human T-cell donors.",
+        "Healthy-tissue safety, patient benefit, and broader tumor or immune environments remain untested."
+      ]
+    }
+  ]
+}

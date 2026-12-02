@@ -1,5 +1,76 @@
 [
   {
+    "slug": "what-cellgemma-proves",
+    "type": "workflow",
+    "title": "What does a CellGemma experiment prove?",
+    "file": "diagrams/what-cellgemma-proves.json",
+    "original": [],
+    "lesson": {
+      "summary": "CellGemma predicts cell-specific gene-expression changes beyond a population mean, then helps prioritize a prospective lab test whose functional result varies by cell line.",
+      "problem": "A benchmark gain or an intermediate biomarker can be mistaken for proof that a model's proposed intervention works across contexts.",
+      "objectives": [
+        "Explain why CellGemma predicts residual changes beyond a population mean.",
+        "Interpret the reported normalized-recovery metric without calling it accuracy or clinical success.",
+        "Use the TPC-1 result to bound the prospective claim."
+      ],
+      "walkthrough": [
+        {
+          "title": "Set the baseline",
+          "detail": "CellGemma receives a cell state and intervention, using a population-level response as a reference."
+        },
+        {
+          "title": "Predict a residual",
+          "detail": "The model generates a ranked, signed list of genes expected to differ from the shared mean response."
+        },
+        {
+          "title": "Compare held-out settings",
+          "detail": "The preprint reports 49% normalized recovery versus 33% for the mean-shift baseline across 32 settings."
+        },
+        {
+          "title": "Test a shortlist",
+          "detail": "A virtual screen prioritized compounds; NVP-BHG712 raised surface GPNMB in three lines but improved CAR-T killing in only two."
+        },
+        {
+          "title": "Stop at the evidence",
+          "detail": "The work is an in-vitro proof of concept, not evidence of patient benefit, safety, or a treatment."
+        }
+      ],
+      "decisions": [
+        "Compare a learned predictor with the population baseline for the same held-out task.",
+        "Read normalized recovery as a fraction of achievable signal, not a probability or ordinary accuracy.",
+        "Measure the downstream function and preserve contexts where the predicted benefit does not appear."
+      ],
+      "failureModes": [
+        "Reporting normalized recovery as a percent of correct predictions.",
+        "Treating increased surface GPNMB as equivalent to increased CAR-T killing.",
+        "Calling a two-donor, established-cell-line experiment a clinical treatment result.",
+        "Generalizing a vendor-authored preprint's benchmark to untested tissues or protocols."
+      ],
+      "takeaways": [
+        "Use a model score to choose the next test; let prospective outcomes, including failures, set the claim boundary."
+      ],
+      "references": [
+        {
+          "title": "Predicting Transcriptional Responses to Diverse Perturbations with CellGemma",
+          "url": "https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf"
+        },
+        {
+          "title": "CellGemma model card",
+          "url": "https://gemma.ai/models/cellgemma/model-card/"
+        },
+        {
+          "title": "Benchmarking algorithms for generalizable single-cell perturbation response prediction",
+          "url": "https://doi.org/10.1038/s41592-025-02980-0"
+        },
+        {
+          "title": "Systema: a framework for evaluating genetic perturbation response prediction beyond systematic variation",
+          "url": "https://doi.org/10.1038/s41587-025-02777-8"
+        }
+      ],
+      "scope": "A visual reading of a December 2026 vendor research preprint and its prospective in-vitro assay; it does not establish a therapy, patient benefit, safety, or broad generalization."
+    }
+  },
+  {
     "slug": "ai-mass-spec-structure-search",
     "type": "workflow",
     "title": "Can an AI agent identify a molecule from its fragments?",

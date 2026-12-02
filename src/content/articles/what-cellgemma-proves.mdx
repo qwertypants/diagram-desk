@@ -1,0 +1,58 @@
+---
+title: "What does a CellGemma experiment prove?"
+description: "Trace a cell-response model from its population baseline through held-out tests to a lab experiment—and stop at the evidence actually measured."
+pubDate: "2026-12-02"
+topic: "AI evaluation"
+tags: ["AI for science", "model evaluation", "benchmarks"]
+difficulty: "intermediate"
+objectives: ["Explain why CellGemma predicts a cell-specific residual beyond a population mean.", "Read the reported benchmark metric without mistaking it for accuracy or clinical success.", "Use the prospective cell-line result, including its failure case, to bound the claim."]
+takeaways: ["A benchmark can justify testing a model's shortlist, but a downstream experiment must still measure the outcome that matters—and a failure in one context belongs in the conclusion."]
+diagram: "what-cellgemma-proves"
+legacyIds: []
+related: ["ai-evaluation", "ai-mass-spec-structure-search", "what-ai-protein-design-proves"]
+reviewed: "2026-12-02"
+reviewBy: "2027-06-02"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+When an AI model predicts what a cell will do after a drug or gene change, a good benchmark is only one part of the evidence. The useful engineering question is: **what would justify moving from a model score to the next real experiment, and where should the claim stop?** CellGemma offers a clear example because its paper reports both a broad comparison against simple baselines and a prospective laboratory test with a result that did not work in every cell line.
+
+On December 1, 2026, Google DeepMind published a research preprint describing CellGemma. Its main lesson is not that an AI found a cancer treatment. It is that model-guided predictions can help prioritize experiments, while measured outcomes and failure cases still decide what the result supports.
+
+## Follow the evidence from baseline to experiment
+
+Read the diagram from left to right. First, compare the model with the shared population response; then follow a predicted cell-specific change into a held-out benchmark and a virtual screen. At the end, separate the measured surface marker from the functional CAR-T result. The chart shows the claim boundary; the prose below explains why the steps answer different questions.
+
+<DiagramEmbed slug="what-cellgemma-proves" title="What does a CellGemma experiment prove?" heading="Follow the evidence, then inspect the exception" cue="Start at the measured training data. Follow the population mean into CellGemma, then trace the benchmark and virtual screen separately. At the right, compare the surface marker with the CAR-T outcome in all three cell lines." />
+
+CellGemma represents each cell as a ranked sequence of gene tokens and combines that baseline state with a perturbation description, such as a drug or genetic change. Rather than generate the whole response from scratch, it predicts a signed list of genes that change **beyond the average response**. That residual is the cell-specific part the authors want the model to learn.
+
+This design makes a simple baseline important. If most cells share the same broad shift after a perturbation, a model can score well by predicting that shift. The CellGemma paper therefore compares its predictions with a population mean-shift baseline and reports results across 32 held-out settings. For the difference-based Pearson Δ metric, its abstract gives normalized recovery of about 49% of the achievable signal for CellGemma and 33% for the mean-shift baseline.
+
+Those percentages are not ordinary accuracy, the fraction of correct gene predictions, or the chance a treatment will work. “Achievable signal” is normalized using agreement between experimental replicates. The result says that, on this paper's held-out settings and chosen metric, CellGemma recovered more of the measurable differential-expression signal than the simple population average. It does not guarantee performance on a new tissue, lab protocol, disease, or clinical decision. A separate *Nature Methods* benchmark tested 27 methods across 29 datasets and six metrics, underscoring that performance depends on the generalization setting and what a metric measures; it did not independently rerun CellGemma.
+
+## A virtual screen is a way to choose the next test
+
+The paper's prospective example asks whether low-antigen thyroid cancer cells can be made more visible to CAR-T cells aimed at GPNMB, a surface protein. CellGemma screened predicted gene knockdowns and 15,000 compounds across three cell lines. Combining prediction with target–drug agreement and practical filters produced a shortlist. NVP-BHG712 was among the compounds taken forward.
+
+The authors then tested the compound in cells. After treatment, surface GPNMB rose in B-CPAP, IHH-4, and TPC-1. That is one measured result. They next added GPNMB-targeted CAR-T cells and measured tumor-cell killing. The response split: killing increased in B-CPAP and IHH-4, but TPC-1 remained visible and showed little added killing, despite the surface-marker increase.
+
+That difference is the most useful part of the example. A prediction about gene expression, and even a measured change in a marker, do not automatically establish the functional outcome a researcher cares about. The assay answers a new question. TPC-1 is a concrete failure path: if the team had stopped after measuring GPNMB, it could have mistaken an intermediate signal for a successful functional effect.
+
+## Keep the conclusion at the tested boundary
+
+The experiments were performed in established cell lines, with flow-cytometry conditions reported at two replicates and a CAR-T co-culture experiment using T cells from two human donors. The paper itself calls the result proof of concept and says more work is needed to understand effects in healthy tissue and more complex tumor and immune environments. The model card also says predictions require independent laboratory validation and are not for clinical use.
+
+There is another caveat before the lab result: the December 1 paper is a Google DeepMind research preprint, not a peer-reviewed clinical study. Its benchmark is useful evidence about a defined task and comparison, but it is vendor-authored and does not settle generalization. Prior field studies give reasons to inspect that boundary closely. *Systema*, for example, found that systematic differences between perturbed and control cells can influence common scores, and proposed an evaluation focused more directly on perturbation-specific effects. That does not refute CellGemma's result; it shows why the evaluation setup and baseline belong beside the headline number.
+
+For an engineering team, use this evidence ladder when an AI system nominates an action: compare it with a simple baseline, hold out the cases that matter, run a prospective test, and measure the actual downstream outcome. Keep a failed context visible, then expand to the setting where you want to rely on the system. If a population average already answers the decision, a simpler model may be enough. If the claim concerns a new context or a functional outcome, benchmark performance should prioritize the next experiment—not replace it.
+
+As of December 2026, CellGemma supports an in-vitro proof of concept for prioritizing some cell-response experiments. It does not establish a cancer treatment, patient benefit, a safe therapeutic window, or that a marker increase will improve function in every cell context.
+
+## Sources
+
+- Wang et al., [*Predicting Transcriptional Responses to Diverse Perturbations with CellGemma*](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf), Google DeepMind research preprint dated December 1, 2026. Benchmark, model design, and prospective thyroid carcinoma experiments.
+- Google DeepMind, [CellGemma model card](https://gemma.ai/models/cellgemma/model-card/), checked December 2, 2026; the [official model-card index](https://deepmind.google/models/model-cards/) lists it as updated December 1, 2026. Intended use, model limits, and requirement for experimental validation.
+- Wei et al., [*Benchmarking algorithms for generalizable single-cell perturbation response prediction*](https://doi.org/10.1038/s41592-025-02980-0), *Nature Methods*, published online December 11, 2025; issue February 2026. A 27-method, 29-dataset, six-metric field benchmark; not a direct CellGemma replication.
+- Viñas Torné et al., [*Systema: a framework for evaluating genetic perturbation response prediction beyond systematic variation*](https://doi.org/10.1038/s41587-025-02777-8), *Nature Biotechnology*, published online August 25, 2025. A methodological counterpoint on how systematic shifts can affect common evaluation scores.

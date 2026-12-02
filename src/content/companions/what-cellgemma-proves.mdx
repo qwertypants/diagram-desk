@@ -1,0 +1,15 @@
+---
+title: "How far does a CellGemma result go?"
+description: "A model score helped prioritize experiments, but a cell-line failure shows why the lab outcome sets the claim boundary."
+diagram: "what-cellgemma-proves"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+CellGemma predicts how a cell's gene activity may change after a drug, genetic edit, or other intervention. The December 2026 Google DeepMind preprint models the cell-specific change beyond a population-average response. On 32 held-out settings, it reports recovering about 49% of achievable differential-expression signal, compared with 33% for a simple mean-shift baseline. That normalized score is not 49% accuracy or a probability that a treatment works.
+
+<DiagramEmbed slug="what-cellgemma-proves" title="What does a CellGemma experiment prove?" heading="Follow the shortlist to its measured outcome" cue="Read left to right: compare the residual model with a mean baseline, then trace the separate benchmark and lab paths. On the right, notice that a higher surface marker did not mean more CAR-T killing in every line." companion={true} />
+
+In a prospective thyroid-cancer cell-line study, virtual screens helped prioritize NVP-BHG712. The compound increased surface GPNMB in three lines; CAR-T killing increased in only two. TPC-1 is the important exception: the marker rose, but the functional benefit did not. The experiment supports a bounded in-vitro proof of concept for choosing candidates to test. It does not establish a treatment, patient benefit, or safety in healthy tissue. The model card requires lab validation and says the model is not for clinical use.
+
+Read the [full lesson](../../articles/what-cellgemma-proves/) for the benchmark metric, field-level counterpoints, and a practical checklist. Sources: the [CellGemma research preprint](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf) and [official model card](https://gemma.ai/models/cellgemma/model-card/).
