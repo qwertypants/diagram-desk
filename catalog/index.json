@@ -2010,5 +2010,68 @@
       ],
       "scope": "Anthropic’s November 2026 internal Siren evaluation and related capability-oriented sandbox testing; not a rate estimate for production agents or a replacement for runtime isolation."
     }
+  },
+  {
+    "slug": "ai-solvers-wrong-physics",
+    "type": "workflow",
+    "title": "Can an AI solver pass tests and solve the wrong problem?",
+    "file": "diagrams/ai-solvers-wrong-physics.json",
+    "original": [],
+    "lesson": {
+      "summary": "A groundwater-flow study separates numerical convergence checks from tests that ask whether generated code follows changed physical facts.",
+      "problem": "A solver that runs, conserves mass, or scores highly on templated tasks can be mistaken for a solver that understood the physical statement.",
+      "objectives": [
+        "Explain why a solver that runs or conserves mass can still encode the wrong physical setup.",
+        "Read a two-grid convergence check and a minimal-pair test as different kinds of evidence.",
+        "Bound the reported AI benchmark to its PDE, prompts, and evaluation set."
+      ],
+      "walkthrough": [
+        {
+          "title": "Train on verified solvers",
+          "detail": "The authors fine-tune Qwen3-8B on 2,000 solver examples for 2D steady Darcy-flow problems."
+        },
+        {
+          "title": "Check numerical behavior",
+          "detail": "A two-grid error-and-order criterion accepts all 2,000 correct calibration runs and rejects 99.5% (accepting 0.5%) of 1,857 tested single-bug mutants."
+        },
+        {
+          "title": "Change one physical fact",
+          "detail": "In 350 minimal pairs, the model answers both members correctly in 45% of pairs; sign-changing pairs often get the same source sign."
+        },
+        {
+          "title": "Read the boundary",
+          "detail": "Counterfactual training improves paired performance, but the benchmark remains a narrow PDE task and handwritten problems remain harder."
+        }
+      ],
+      "decisions": [
+        "Use reference solutions at multiple resolutions to test numerical convergence.",
+        "Use meaning-changing minimal pairs to test whether the solver follows the physical facts in its prompt.",
+        "Report benchmark scores with the PDE family, prompt design, and held-out-task construction."
+      ],
+      "failureModes": [
+        "Treating a program run, residual, or mass-balance pass as proof that every numerical bug is absent.",
+        "Treating numerical convergence as evidence that the code represents the intended physical problem.",
+        "Generalizing held-out combinations of familiar ingredients to arbitrary scientific instructions.",
+        "Ignoring systematic errors in references, mutation generators, or training labels."
+      ],
+      "takeaways": [
+        "Numerical correctness and understanding the stated physics are separate gates; test both independently."
+      ],
+      "references": [
+        {
+          "title": "Verified Numerics from Natural Language: Teaching a Small Language Model to Write Groundwater-Flow Solvers",
+          "url": "https://arxiv.org/abs/2612.01303"
+        },
+        {
+          "title": "Groundwater solver code and reproduction scripts",
+          "url": "https://github.com/Binyao111/right-numerics-wrong-physics"
+        },
+        {
+          "title": "Scientific Coding with Large Language Models: Evidence from Finite Element Analysis",
+          "url": "https://arxiv.org/abs/2611.21176"
+        }
+      ],
+      "scope": "A December 2026 preprint on benchmark tasks for 2D steady Darcy flow; it does not establish reliable interpretation or solver correctness for field hydrology or general scientific software."
+    }
   }
 ]

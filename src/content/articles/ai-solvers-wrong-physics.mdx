@@ -1,0 +1,55 @@
+---
+title: "Can an AI solver pass tests and solve the wrong problem?"
+description: "A groundwater-flow study separates numerical convergence from checking whether generated code follows the physics in the prompt."
+pubDate: "2026-12-03"
+topic: "AI systems"
+tags: ["scientific computing", "verification", "AI agents"]
+difficulty: "intermediate"
+objectives: ["Explain why a solver that runs or conserves mass can still encode the wrong physical setup.", "Read a two-grid convergence check and a minimal-pair test as different kinds of evidence.", "Bound the reported AI benchmark to its PDE, prompts, and evaluation set."]
+takeaways: ["A numerical test asks whether a program behaves consistently under a mathematical check; a meaning-changing prompt pair asks whether it followed the physical facts. Passing one gate does not establish the other."]
+diagram: "ai-solvers-wrong-physics"
+legacyIds: []
+related: ["what-ai-checked-code-proves", "what-ai-chip-design-tests-prove"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+If generated simulation code runs, conserves mass, and gets a high benchmark score, has it understood the physics? Not necessarily. A December 2026 preprint about groundwater-flow solvers offers a useful distinction: checking whether a numerical method converges is different from checking whether the program encoded the situation described in words.
+
+The study by Binyao Guo and Honghui Du asks a model to write solvers for two-dimensional steady Darcy flow, a simplified model of water moving through porous material. The problems vary conductivity, wells, recharge, and boundary conditions. The authors fine-tune a small language model on verified solver examples, then test its code. Their results show both a strong benchmark score and a sharp failure when a small wording change alters the physical meaning. [The paper is a December 1, 2026 arXiv preprint](https://arxiv.org/abs/2612.01303); it has not established performance in field hydrology.
+
+## Two gates answer different questions
+
+Begin at the left of the diagram with the problem statement. Follow the generated solver through the numerical gate, then ask the separate semantic question: would a small change in the physical facts change the code in the right way?
+
+<DiagramEmbed slug="ai-solvers-wrong-physics" title="Two separate checks for an AI-written scientific solver" heading="Follow the numerical and meaning checks separately" cue="Start with the problem and solver. The upper path checks grid convergence; the lower path changes one physical fact and checks whether the answer changes too." />
+
+For a numerical check, the paper compares a solver on two grids, 32 by 32 and 64 by 64 cells, against a more accurate reference. If a method is second order, halving the cell width should shrink the error by about four times. The study's error-and-order criterion accepted all 2,000 correct calibration runs and rejected 99.5% of the 1,857 single-bug mutants it tested (it accepted 0.5%).
+
+That is stronger evidence than asking only whether the program executes. In the same calibration, running the solver accepted every mutant; a residual check accepted 97%, and a mass-balance check accepted 94.2%. A program can satisfy those broad checks while using a subtly wrong discretization. The two-grid test caught the mutations in this particular test set.
+
+But numerical convergence does not tell you whether the code represents the user's intended aquifer. A consistently implemented wrong source term can converge beautifully.
+
+## Change one fact and see if the solver notices
+
+The researchers made 350 minimal pairs: each pair differed by a small edit that changed a physical fact, such as whether a well injects or extracts water. The fine-tuned Qwen3-8B solver answered both members correctly in only 45% of pairs. For sign-changing pairs, it produced the same source sign in 98% of cases. In other words, its impressive numerical checks could not tell that its reading of the problem had stayed the same after the meaning changed.
+
+The main benchmark had looked nearly perfect: 99.7% on 200 in-distribution tasks and 99.8% on 200 held-out combinations. Yet the held-out tasks recombined ingredients already seen during training, and the generated prompts used a repeated template. These scores establish performance on that benchmark, not a general ability to interpret scientific instructions.
+
+Adding paraphrases and counterfactual pairs to training raised paired correctness to 87% without reducing the benchmark score. That is evidence that the failure was addressable within the study. A separate handwritten set of 30 problems remained difficult: the paper reports 66.7% for the augmented model. A familiar task template and a new problem written by a person are not interchangeable tests.
+
+An independent finite-element coding preprint points to a related evaluation hazard. In its analysis of failed agent runs, missing test coverage was common, and agent self-checks often failed to reveal it. This is a different benchmark, not a replication of the groundwater study, but it reinforces why a generated program should not be its own only judge. [The authors' version history shows v1 on November 16 and v2 on November 18, 2026](https://arxiv.org/abs/2611.21176).
+
+## What to take into your next simulation review
+
+Treat the checks as a sequence. First compare the numerical solution with a trusted reference across resolutions. Then write small paired inputs where one physical fact changes—source versus sink, fixed versus no-flow boundary, or one material property—and check that the implementation changes accordingly. Inspect the generated equations and units as well; a test suite can share a mistake with the code it tests.
+
+The groundwater paper reports 2D steady linear-flow tasks and a designed benchmark. Its reference solutions, mutation set, prompt generator, and training labels all matter to the result. Even a careful pass here would not establish correctness for transient flow, real heterogeneous aquifers, coupled physics, or safety-critical deployment. The useful lesson is narrower: a solver can pass a mathematical consistency test while missing what the physical sentence says, so test both properties independently.
+
+## Sources
+
+- Guo and Du, [*Verified Numerics from Natural Language: Teaching a Small Language Model to Write Groundwater-Flow Solvers*](https://arxiv.org/html/2612.01303v1), arXiv:2612.01303v1, submitted December 1, 2026.
+- Guo and Du, [code, reproduction scripts, and benchmark results](https://github.com/Binyao111/right-numerics-wrong-physics), linked from the arXiv record; accessed December 3, 2026.
+- [*Scientific Coding with Large Language Models: Evidence from Finite Element Analysis*](https://arxiv.org/html/2611.21176v2), arXiv:2611.21176v2, submitted November 16 and revised November 18, 2026.
+
+This diagram presents the authors' benchmark pipeline and two distinct checks. It omits the full PDE formulation, implementation details, and mutation definitions; consult the paper and released artifacts before relying on any specific solver.

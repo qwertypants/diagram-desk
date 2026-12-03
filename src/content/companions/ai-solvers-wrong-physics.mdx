@@ -1,0 +1,15 @@
+---
+title: "Can an AI solver pass tests and miss the physics?"
+description: "A groundwater-flow benchmark shows why numerical convergence and physical meaning need separate checks."
+diagram: "ai-solvers-wrong-physics"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+An AI-generated groundwater solver can pass a numerical test while failing to respond correctly when the physical facts in its prompt change. The diagram shows two gates that answer different questions.
+
+<DiagramEmbed slug="ai-solvers-wrong-physics" title="Two separate checks for an AI-written scientific solver" heading="Follow the numerical and meaning checks separately" cue="Start with the problem and solver. The upper path checks grid convergence; the lower path changes one physical fact and checks whether the answer changes too." companion={true} />
+
+The upper path uses two grid sizes and checks whether error shrinks at the expected rate. In the paper's calibration, it rejected 99.5% of 1,857 tested single-bug mutants while accepting all 2,000 correct runs. The lower path changes a fact such as injection versus extraction and checks whether the code changes its sign. The fine-tuned model solved both sides of only 45% of the study's minimal pairs, even though it scored about 99.8% on held-out combinations from the benchmark.
+
+These are complementary tests. A wrong physical setup can still converge consistently; a correct reading can still be implemented with numerical bugs. The study is a preprint about 2D steady Darcy flow, not evidence of reliable performance across scientific software. Read the [full lesson](../../articles/ai-solvers-wrong-physics/) for the benchmark details and limits.

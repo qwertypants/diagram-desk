@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Can an AI solver pass tests and solve the wrong problem?",
+    "output": "catalog/diagrams/ai-solvers-wrong-physics.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    { "id": "problem", "label": "Problem and model" },
+    { "id": "numerical", "label": "Numerical verification" },
+    { "id": "meaning", "label": "Meaning check" },
+    { "id": "claim", "label": "What the evidence supports" }
+  ],
+  "phases": [
+    { "id": "generate", "label": "Train and generate", "fromCol": 0, "toCol": 1 },
+    { "id": "numericalGate", "label": "Test convergence", "fromCol": 2, "toCol": 3, "variant": "security" },
+    { "id": "semanticGate", "label": "Test changed meaning", "fromCol": 4, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["problem", "solver", "twoGrid", "minimalPair", "bounded"],
+  "semanticChecks": {
+    "allowedRoots": ["problem"],
+    "allowedTerminals": ["bounded", "numericalFailure", "semanticFailure"]
+  },
+  "nodes": [
+    { "id": "problem", "lane": "problem", "col": 0, "type": "external", "label": "Darcy-flow prompt", "sublabel": "2D steady PDE" },
+    { "id": "solver", "lane": "problem", "col": 2, "type": "backend", "label": "Fine-tuned model", "sublabel": "Qwen3-8B" },
+    { "id": "benchmark", "lane": "problem", "col": 3, "type": "backend", "label": "Combo benchmark", "sublabel": "99.7% / 99.8%" },
+    { "id": "twoGrid", "lane": "numerical", "col": 3, "type": "security", "label": "Two-grid check", "sublabel": "error + order" },
+    { "id": "numericalFailure", "lane": "numerical", "col": 4, "type": "security", "label": "Numerical failure", "sublabel": "mutant rejected" },
+    { "id": "minimalPair", "lane": "meaning", "col": 4, "type": "external", "label": "Change one fact", "sublabel": "350 paired prompts" },
+    { "id": "semanticFailure", "lane": "meaning", "col": 5, "type": "security", "label": "Meaning missed", "sublabel": "45% both correct" },
+    { "id": "bounded", "lane": "claim", "col": 5, "type": "security", "label": "Two separate gates", "sublabel": "benchmark scope only" }
+  ],
+  "edges": [
+    { "id": "prompt-model", "from": "problem", "to": "solver", "label": "generate code", "variant": "default" },
+    { "id": "benchmark-score", "from": "solver", "to": "benchmark", "label": "held-out combinations", "variant": "dashed" },
+    { "id": "check-grid", "from": "solver", "to": "twoGrid", "label": "run at two resolutions", "variant": "security" },
+    { "id": "catch-mutant", "from": "twoGrid", "to": "numericalFailure", "label": "99.5% of 1,857 mutants rejected", "variant": "security", "role": "error" },
+    { "id": "second-gate", "from": "twoGrid", "to": "minimalPair", "label": "test a different property", "variant": "dashed" },
+    { "id": "meaning-pair", "from": "solver", "to": "minimalPair", "label": "edit physical fact", "variant": "emphasis" },
+    { "id": "miss-meaning", "from": "minimalPair", "to": "semanticFailure", "label": "same sign can persist", "variant": "default", "role": "error" },
+    { "id": "paired-result", "from": "minimalPair", "to": "bounded", "label": "only 45% both correct", "variant": "default" },
+    { "id": "interpret", "from": "benchmark", "to": "bounded", "label": "strong templated score", "variant": "dashed" },
+    { "id": "numerical-bound", "from": "twoGrid", "to": "bounded", "label": "not semantic proof", "variant": "security", "role": "branch" },
+    { "id": "semantic-bound", "from": "semanticFailure", "to": "bounded", "label": "test separately", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "What improved",
+      "items": [
+        "Paraphrase and counterfactual training raised paired correctness from 45% to 87% in the reported evaluation.",
+        "A separate hand-written set remained harder; the augmented result was 66.7% on 30 tasks."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Evidence boundary",
+      "items": [
+        "The study covers 2D steady Darcy flow and benchmark-generated tasks.",
+        "A trusted reference, mutation set, prompt generator, and training labels remain part of the test boundary."
+      ]
+    }
+  ]
+}
