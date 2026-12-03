@@ -4,6 +4,7 @@ import { readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { transformSync as transformJavaScript } from 'esbuild';
 import { installReaderTouch } from './reader-touch.js';
 
 const exec = promisify(execFile);
@@ -18,6 +19,27 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[character]);
+}
+
+function minifyInlineScripts(html, slug) {
+  return html.replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script>)/gi, (whole, open, attributes, source, close) => {
+    if (/\bsrc\s*=/.test(attributes) || source.length < 10_000) return whole;
+    const type = attributes.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const scriptType = (type?.[1] || type?.[2] || type?.[3] || '').toLowerCase();
+    if (scriptType && !['module', 'text/javascript', 'application/javascript'].includes(scriptType)) return whole;
+    try {
+      const result = transformJavaScript(source, {
+        loader: 'js',
+        target: 'es2020',
+        minify: true,
+        minifyIdentifiers: false,
+        legalComments: 'inline',
+      });
+      return `${open}${result.code}${close}`;
+    } catch (error) {
+      throw new Error(`Could not minify inline JavaScript in reader ${slug}: ${error.message}`, { cause: error });
+    }
+  });
 }
 
 await rm(outputRoot, { recursive: true, force: true });
@@ -66,6 +88,7 @@ for (const item of catalog) {
     html = html.replace('</head>', `<meta name="diagram-source-sha256" content="${digest}">\n<style>html[data-reader-header="hidden"] .header { display: none !important; } html[data-reader-header="hidden"][data-preset="editorial"] .diagram-container::after { display: none !important; } @media (pointer: coarse) { .diagram-container.is-pannable { touch-action: none; } }</style>\n</head>`);
     html = html.replace('<div class="container">', `<div class="container">\n    <script>${breadcrumbBootstrap}</script>`);
     html = html.replace('</body>', `<script>(${installReaderTouch.toString()})();</script>\n</body>`);
+    html = minifyInlineScripts(html, item.slug);
     const target = join(outputRoot, item.slug);
     await mkdir(target, { recursive: true });
     await writeFile(join(target, 'reader.html'), html);
