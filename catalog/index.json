@@ -2073,5 +2073,71 @@
       ],
       "scope": "A December 2026 preprint on benchmark tasks for 2D steady Darcy flow; it does not establish reliable interpretation or solver correctness for field hydrology or general scientific software."
     }
+  },
+  {
+    "slug": "when-a-budget-cutoff-leaves-a-passing-patch",
+    "type": "workflow",
+    "title": "When a stopped coding agent has already passed",
+    "file": "diagrams/when-a-budget-cutoff-leaves-a-passing-patch.json",
+    "original": [],
+    "lesson": {
+      "summary": "Two scoring rules can rank the same budget-stopped coding runs in opposite order.",
+      "problem": "A team choosing a coding agent under a step budget may treat an unsubmitted, passing worktree as a failure even when the deployment keeps it.",
+      "objectives": [
+        "Explain the difference between submitted-in-time and stopped-state scoring.",
+        "Read how the rule can change a pairwise agent comparison.",
+        "Choose a score that matches what the deployment retains when its budget expires."
+      ],
+      "walkthrough": [
+        {
+          "title": "Run to the cap",
+          "detail": "Give an agent a repository issue and stop it after 30 model calls."
+        },
+        {
+          "title": "Score completion",
+          "detail": "Count only a passing patch the agent submitted before the cap."
+        },
+        {
+          "title": "Score remaining work",
+          "detail": "Test the repository state left at the cap, even if the agent did not submit."
+        },
+        {
+          "title": "Choose the relevant result",
+          "detail": "The registered pair changed order under the two rules in both tested harnesses."
+        }
+      ],
+      "decisions": [
+        "Use completion-only when unfinished work is discarded and a timely submission is required.",
+        "Grade the cutoff worktree when the deployment retains it for validation or review.",
+        "Report both measures when both finish time and retained code matter."
+      ],
+      "failureModes": [
+        "Calling every non-submission a failed patch can undercount code that already passes at the cap.",
+        "Treating a test-passing worktree as a finished, safe, or maintainable change overstates what the benchmark established.",
+        "Generalizing one preprint, one benchmark family, two harnesses, and a single real cutoff to all coding-agent deployments."
+      ],
+      "takeaways": [
+        "The scoring rule must match the behavior of the product when the budget runs out."
+      ],
+      "references": [
+        {
+          "title": "Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent",
+          "url": "https://arxiv.org/abs/2612.06816v1"
+        },
+        {
+          "title": "CURVE artifact, pre-registrations, and analysis scripts",
+          "url": "https://anonymous.4open.science/r/aaai-curve-765F/"
+        },
+        {
+          "title": "SWE-bench evaluation guide",
+          "url": "https://github.com/SWE-bench/SWE-bench/blob/main/docs/guides/evaluation.md"
+        },
+        {
+          "title": "SWE-bench: Can Language Models Resolve Real-world Github Issues?",
+          "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html"
+        }
+      ],
+      "scope": "A December 2026 preprint about two model deployments, two harnesses, and SWE-bench Verified under a 30-step real limit; passing hidden tests does not establish patch quality beyond the benchmark."
+    }
   }
 ]

@@ -1,0 +1,189 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "When a stopped coding agent has already passed",
+    "output": "catalog/diagrams/when-a-budget-cutoff-leaves-a-passing-patch.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "run",
+      "label": "One 30-step run"
+    },
+    {
+      "id": "completion",
+      "label": "Completion-only score"
+    },
+    {
+      "id": "stopped",
+      "label": "Stopped-state score"
+    }
+  ],
+  "phases": [
+    {
+      "id": "execution",
+      "label": "Run the task",
+      "fromCol": 0,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "scoring",
+      "label": "Score the same run two ways",
+      "fromCol": 3,
+      "toCol": 5
+    }
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "task"
+    ],
+    "allowedTerminals": [
+      "completionResult",
+      "stoppedResult"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "task",
+      "lane": "run",
+      "col": 0,
+      "type": "external",
+      "label": "SWE-bench task",
+      "sublabel": "issue + repository"
+    },
+    {
+      "id": "agent",
+      "lane": "run",
+      "col": 1,
+      "type": "backend",
+      "label": "MiniMax-M3",
+      "sublabel": "mini-swe-agent"
+    },
+    {
+      "id": "cap",
+      "lane": "run",
+      "col": 2,
+      "type": "security",
+      "label": "Hard stop",
+      "sublabel": "30 model calls"
+    },
+    {
+      "id": "completionCheck",
+      "lane": "completion",
+      "col": 3,
+      "type": "backend",
+      "label": "Submitted in time?",
+      "sublabel": "passing patch required"
+    },
+    {
+      "id": "completionResult",
+      "lane": "completion",
+      "col": 5,
+      "type": "backend",
+      "label": "GPT-5.4-mini leads",
+      "sublabel": "+32 points"
+    },
+    {
+      "id": "snapshot",
+      "lane": "stopped",
+      "col": 3,
+      "type": "database",
+      "label": "Repository at step 30",
+      "sublabel": "fix written at step 18"
+    },
+    {
+      "id": "grader",
+      "lane": "stopped",
+      "col": 4,
+      "type": "backend",
+      "label": "Run hidden tests",
+      "sublabel": "grade the stopped worktree"
+    },
+    {
+      "id": "stoppedResult",
+      "lane": "stopped",
+      "col": 5,
+      "type": "backend",
+      "label": "MiniMax-M3 leads",
+      "sublabel": "−20 points"
+    }
+  ],
+  "edges": [
+    {
+      "id": "task-agent",
+      "from": "task",
+      "to": "agent",
+      "label": "issue + code",
+      "variant": "default",
+      "role": "main"
+    },
+    {
+      "id": "agent-cap",
+      "from": "agent",
+      "to": "cap",
+      "label": "work until stopped",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "cap-completion",
+      "from": "cap",
+      "to": "completionCheck",
+      "label": "was a passing patch submitted?",
+      "variant": "default",
+      "role": "branch"
+    },
+    {
+      "id": "completion-score",
+      "from": "completionCheck",
+      "to": "completionResult",
+      "label": "no submission counts as failure",
+      "variant": "dashed"
+    },
+    {
+      "id": "cap-snapshot",
+      "from": "cap",
+      "to": "snapshot",
+      "label": "keep the remaining worktree",
+      "variant": "emphasis",
+      "role": "branch"
+    },
+    {
+      "id": "snapshot-grade",
+      "from": "snapshot",
+      "to": "grader",
+      "label": "test the state at the cap",
+      "variant": "default"
+    },
+    {
+      "id": "grade-result",
+      "from": "grader",
+      "to": "stoppedResult",
+      "label": "same run: tests pass",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What the comparison measured",
+      "items": [
+        "150 fresh SWE-bench Verified tasks; two model runs per task in each tested harness.",
+        "At 30 steps, GPT-5.4-mini minus MiniMax-M3 was +32 points by completion-only and −20 by stopped-state scoring on mini-swe-agent.",
+        "The same study reported the ranking reversal in terminus-2: +22 versus −13 points."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Choose the score that matches the stop",
+      "items": [
+        "Completion-only asks whether the agent submitted a passing patch before the deadline.",
+        "Stopped-state asks whether the code retained at the cutoff passes the tests.",
+        "A test pass does not establish safety, maintainability, or correctness beyond the benchmark tests."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+---
+title: "When a stopped coding agent has already passed"
+description: "A coding-agent study shows why a run cut off by a step budget may need to be graded by the code it leaves, not only by what it submitted."
+pubDate: "2026-12-08"
+topic: "AI systems"
+tags: ["coding agents", "benchmark", "evaluation"]
+difficulty: "intermediate"
+objectives:
+  - "Explain the difference between grading a patch submitted before a cap and grading the repository at the cap."
+  - "Read how those two scoring rules can change a coding-agent comparison."
+  - "Choose an evaluation rule that matches what a real deployment keeps when its budget runs out."
+takeaways:
+  - "A step-limited score can measure timely submission or the passing code left at the stop point. These are different outcomes, so match the score to the deployment behavior."
+diagram: "when-a-budget-cutoff-leaves-a-passing-patch"
+legacyIds: []
+related: ["when-agent-use-counts-as-progress", "what-ai-chip-design-tests-prove", "trace-driven-evaluation"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+When a coding agent reaches its step limit, should the benchmark count a task as failed if it never submitted an answer—even when the repository it leaves passes the tests? A December 2026 preprint shows that the scoring rule can change which model appears better. The practical lesson is to grade what your deployment actually keeps when its budget expires, and report completion separately if finishing on time also matters.
+
+## The run stops, but its work remains
+
+Start at the left of the diagram. A task and its repository go to an agent. The run is capped at 30 model calls. At that point, follow the same run into two scoring paths: did the agent submit a passing patch before the cap, and does the repository it left at the cap pass the hidden tests?
+
+<DiagramEmbed slug="when-a-budget-cutoff-leaves-a-passing-patch" title="Two ways to score the same budget-stopped coding run" heading="Follow one run into two scores" cue="Begin with the task, agent, and 30-step cap. Then compare the upper completion-only path with the lower path that tests the repository left at the cutoff." />
+
+Bhatti and Vaddina describe one concrete run on a SymPy issue. MiniMax-M3, through the mini-swe-agent harness, wrote a fix at step 18. It spent the remaining steps testing the change and checking existing tests. The 30-step cap ended the run before submission. The leaderboard-style completion-only score calls that a failure; when the researchers tested the repository at step 30, it passed the benchmark's hidden tests.
+
+Those scores answer different questions. Completion-only asks, “Did the agent finish and submit a passing answer within the limit?” A stopped-state score asks, “Would the worktree that remains when the limit stops the agent pass?” The first is right when a task is useful only after a timely submission. The second is closer when a deployment keeps the in-progress repository and can validate or review it after an automatic stop.
+
+## One choice reverses a ranking
+
+The authors registered a real 30-step test on 150 fresh SWE-bench Verified tasks. They ran GPT-5.4-mini and MiniMax-M3 with two harnesses, then scored each run both ways. The reported difference is GPT-5.4-mini's score minus MiniMax-M3's score. Under completion-only scoring, that difference was **+22 percentage points** with terminus-2 and **+32 points** with mini-swe-agent. Under stopped-state scoring, the differences became **−13** and **−20 points**. The 95% intervals for all four comparisons excluded zero, so the two readings favored different models in both harnesses.
+
+This does not mean one model is universally better. It means that, in this benchmark and at this limit, a leaderboard that counted only timely submissions answered a different question from a deployment that kept and tested the remaining code. The same runs produced opposite comparisons because the scoring rule treated unfinished-but-passing work differently.
+
+The authors also checked whether outside copies of task code explained the result. The reversal remained after they removed 93 tasks where MiniMax had read an outside copy, but that exclusion was a post-hoc robustness check, not part of the registered test. Keep that distinction visible when describing the evidence.
+
+## Match the score to the stop behavior
+
+Before comparing agents under a budget, write down what happens at the cap. If the product discards the worktree and requires a submitted patch, completion-only scoring matches that contract. If the product preserves the repository for a later check or handoff, grade the repository state at the same cutoff. If both speed and retained work matter, report both measures instead of combining them into one winner.
+
+Make comparisons reproducible: keep the task set, model deployment, harness, step definition, limit, and test image fixed. A “step” in this study means one model call, which may issue several shell commands; it is not a universal unit of time or cost. When scoring stopped states from longer runs, the authors say the agent must not know the future cap and the serving and environment conditions must remain stable. They tested replay against live snapshots, but found that some long-run estimates did not match a real cap under every model-harness combination. For a high-stakes comparison, use actual capped runs or validate replay on a sample.
+
+Passing the benchmark tests still does not establish that a patch is safe, maintainable, or correct beyond those tests. The study is one preprint using SWE-bench Verified, a registered pair of model deployments, two harnesses, and a 30-step real limit. Treat its result as a warning about measurement design, not a general ranking of current coding agents. As of December 2026, the useful check is to decide whether your evaluation is measuring timely submission, the work retained at timeout, or both.
+
+## Sources
+
+- Bhatti and Vaddina, [*Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent*](https://arxiv.org/html/2612.06816v1), arXiv:2612.06816v1, submitted December 4, 2026; accepted at the AAAI-27 Workshop on Agentic Software Engineering. The authors' [CURVE artifact, pre-registrations, and analysis scripts](https://anonymous.4open.science/r/aaai-curve-765F/) are linked from the paper; accessed December 8, 2026.
+- SWE-bench maintainers, [Evaluation guide](https://github.com/SWE-bench/SWE-bench/blob/main/docs/guides/evaluation.md), accessed December 8, 2026. It defines a resolved instance by whether its patch makes the required tests pass.
+- Jimenez et al., [*SWE-bench: Can Language Models Resolve Real-world Github Issues?*](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html), ICLR 2024.
+
+The diagram compresses a multi-model benchmark into one illustrative run plus the paper's paired 30-step result. It shows test passage at the cap; it does not assess the patch's safety or maintainability.

@@ -1,0 +1,15 @@
+---
+title: "When a stopped coding agent has already passed"
+description: "A step-limit benchmark can count a passing worktree as a failure when the agent has not submitted it."
+diagram: "when-a-budget-cutoff-leaves-a-passing-patch"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+A coding agent can write a passing fix before its step budget runs out, then be stopped while it is still checking the work. A benchmark that counts only submitted patches calls that run a failure. A benchmark that tests the repository at the cutoff may call the same run a success.
+
+<DiagramEmbed slug="when-a-budget-cutoff-leaves-a-passing-patch" title="Two ways to score the same budget-stopped coding run" heading="Follow one run into two scores" cue="Start with the task and agent, then follow the 30-step cutoff into the two score paths. The top asks whether a passing patch was submitted; the lower tests the code left behind." companion={true} />
+
+In a pre-registered test on 150 SWE-bench Verified tasks, the authors report that the two rules reversed the GPT-5.4-mini and MiniMax-M3 ranking at a real 30-step cap in both tested harnesses. The completion-only score favored GPT-5.4-mini; grading the stopped repository favored MiniMax-M3.
+
+Neither score is the universal answer. Completion is the right measure if an unsubmitted patch is discarded. Testing the stopped worktree is useful when the deployment keeps it for review or follow-up. The study is limited to one benchmark family and does not show that a test-passing patch is safe or maintainable. Read the [full lesson](../../articles/when-a-budget-cutoff-leaves-a-passing-patch/) for the study details and evidence boundary.
