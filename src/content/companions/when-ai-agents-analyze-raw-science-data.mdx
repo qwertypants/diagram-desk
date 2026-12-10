@@ -1,0 +1,15 @@
+---
+title: "How should a science-agent benchmark check its result?"
+description: "A raw-data task tests more than whether an agent can run a scientific tool: its consequential choices must lead to outputs that pass a calibrated check."
+diagram: "when-ai-agents-analyze-raw-science-data"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+An end-to-end science task asks an agent to start from research data, choose an analysis, and deliver a result another scientist can check. AI4Sci-Bench, introduced by Scale Labs in December 2026, grades submitted files with a separate verifier that reruns the agent's code against task-specific, expert-informed outcomes.
+
+<DiagramEmbed slug="when-ai-agents-analyze-raw-science-data" title="Can an AI agent turn raw science data into a result?" heading="Follow the analysis before trusting the pass" cue="Start at the lab's input and follow each decision to the submitted outputs. Then follow those files into the verifier; the pass applies only to the checks the task defines." companion={true} />
+
+The cardiac example shows why the middle of the chain matters. Agents decoded a raw heart recording and applied its definitions, but some chose an incorrect tissue outline, which made later maps unusable. The benchmark also tested whether the grader was meaningful: the expert reference passed, while a constant map and a standard package's default output failed.
+
+The main caveat is that passing the file checks does not certify every sentence in an agent's explanation. Scale's report says 15 passing write-ups claimed results contradicted by their own files. Read a pass as success against that task's stated checks; inspect the artifacts and narrative separately. The full lesson explains how to design this kind of evaluation and interpret its reported rates: [Can an AI agent turn raw science data into a result?](../../articles/when-ai-agents-analyze-raw-science-data/).

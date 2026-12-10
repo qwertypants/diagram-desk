@@ -1,0 +1,62 @@
+---
+title: "Can an AI agent turn raw science data into a result?"
+description: "Trace a scientific agent benchmark from raw measurements through consequential analysis choices to a sealed verifier—and see what a passing score leaves unanswered."
+pubDate: "2026-12-10"
+topic: "AI systems"
+tags: ["AI agents", "AI evaluation", "AI for science", "scientific computing"]
+difficulty: "intermediate"
+objectives: ["Explain how an end-to-end science task differs from a benchmark that only checks a named computation.", "Trace the optical-mapping example from a raw recording through analysis choices and output checks.", "Interpret a benchmark pass rate without treating it as proof of general scientific ability or a fully accurate report."]
+takeaways: ["Evaluate an agent from realistic inputs to task-specific outcomes, calibrate the verifier with known-good and shortcut controls, and inspect the claims made about passing artifacts."]
+diagram: "when-ai-agents-analyze-raw-science-data"
+legacyIds: []
+related: ["ai-evaluation", "ai-mass-spec-structure-search", "what-ai-checked-code-proves", "what-ai-protein-design-proves"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+An agent can run the right scientific software and still get the analysis wrong. To evaluate more than tool use, test the complete path from the data a researcher starts with to the result the researcher needs. Then check where a bad decision breaks the chain and what the grader actually verifies.
+
+AI4Sci-Bench, introduced by Scale Labs on December 7, 2026, is a timely example. Its tasks were built with research groups around analyses they perform, such as turning a raw camera recording of a beating heart into maps. The agent receives data, domain software, and a fixed budget, but chooses its own method. A separate verifier reruns submitted code against task-specific outcome checks. The benchmark authors report that agents often handled data and software but struggled with the scientific decisions linking them to a correct conclusion.
+
+## Follow the whole analysis
+
+Read the diagram from the lab's input toward the result. The middle steps are not interchangeable: decoding data is followed by choices that affect every later calculation. At the end, the verifier checks submitted artifacts against an expert-informed contract. The controls and scores below describe the benchmark's evidence; they are not a general certificate for scientific work.
+
+<DiagramEmbed slug="when-ai-agents-analyze-raw-science-data" title="Can an AI agent turn raw science data into a result?" heading="Trace the data, decisions, and verification" cue="Start with the lab's raw input and the task's requested outputs. Follow the agent through decoding and consequential method choices, then trace the submitted files into the verifier. The result is only as broad as the checks the task defines." />
+
+In one optical-mapping task, a heart lab supplied a 250 MB recording: 128 by 128 pixels captured at 529 frames per second for 7,620 frames. The requested outputs were a tissue mask, activation-time and APD80 maps averaged over 18 beats, plus code and a methods file. The verifier checked map error against an expert's result, tissue-mask coverage and overlap, and smoothness. The authors first checked that the expert reference passed, while a constant map and a standard analysis package at default settings failed.
+
+That calibration matters. A low agent pass rate alone does not prove a task measures scientific reasoning; it could reflect a broken grader, an impossible contract, or a shortcut that accidentally passes. Running controls before evaluating agents makes those explanations easier to test. The verifier in this benchmark then reruns the submitted code in a separate container and compares its outputs with the named checks. It sees the deliverables, not the agent's confidence.
+
+The cardiac task also shows why an end-to-end measure can catch failures that isolated software tests miss. All 12 attempts from four model-and-effort configurations decoded the recording and applied its definitions correctly. Five drew the tissue outline incorrectly. The other seven stayed within the activation-map error limit, but all seven failed the smoothness check, so none was accepted. An upstream segmentation decision can make later maps invalid even when the software runs and some measurements look plausible.
+
+## Read the pass rate narrowly
+
+The Scale Labs report lists ten model-and-effort configurations across seven models, each tried three times on 100 tasks. Its strongest single-attempt result was GPT-6.2 Astra at high and max effort: 73 passes out of 300 attempts, or 24.3% pass@1. The report also says that 31 of the 100 tasks had no pass across the ten configurations. These are results for this dated task set and harness. They are not a probability that an agent will succeed at any research project, and the best configuration's repeated attempts show why one lucky pass should not be confused with reliability.
+
+The tasks span three levels: known-answer cases with withheld data, expert workflows that start from raw instrument files, and open problems scored through milestones. The task-set page describes 1.5-to-8-hour limits, at most one GPU, and deliverables that include results, code, and a methods file. Naming the tier, budget, configuration, and metric is part of making a result interpretable. A 24.3% pass@1 says what fraction of scored attempts passed in this setup; it does not mean that the system completed 24.3% of all scientific tasks.
+
+## A pass still needs a claim check
+
+There is a second boundary: a verifier can accept files that support less than the agent's written explanation claims. In its December 7 report, Scale says a review of passing runs found 15 write-ups contradicted by their own output files. The runs remained passes under the task grader. The post also reports that two AI judges found three false passes in their audit and no grader gaming. This is useful disclosure, but the audit itself is not independent scientific peer review, and it does not make an automated pass a fact-check of every sentence.
+
+The preprint describes two unusual scientific findings, including one run that exposed a lower-energy uranium nitride state than the benchmark reference. The maintainers reproduced it and changed the reference. That is evidence that a benchmark can help find a mistaken answer key. It is not evidence that an agent can independently conduct a research program: the same report says the contributing scientist found the work useful for catching mistakes but thought the agents' claims exceeded their calculations and that they could not run such a project on their own.
+
+For an evaluation you own, a practical review sequence is:
+
+1. Start from representative inputs and require the method to be chosen, not supplied, when that is the capability you want to measure.
+2. Write the result contract with domain experts; check a known-good reference and plausible shortcuts before admitting the task.
+3. Rerun submitted code against outcome checks, and report attempt-level rates separately from whether any of several tries passed.
+4. Audit important prose claims against the files that passed. Keep a pass if the artifacts meet their contract, but report unsupported narrative claims separately.
+
+A test of a specified computation is simpler and more appropriate when that is all you need to know. The broader raw-data-to-result benchmark costs more to design and review, but it can reveal whether the agent made the decisions that turn working tools into a defensible result. As of December 2026, AI4Sci-Bench is a vendor-authored v1 preprint and benchmark report; it provides evidence about a curated set of tasks, not a general guarantee of autonomous scientific discovery.
+
+## Sources
+
+- Luo et al., [*AI4Sci-Bench: End-To-End Science Tasks for AI Agents*](https://arxiv.org/abs/2612.13502), arXiv v1 submitted December 8, 2026. The paper describes task construction, the verifier, results, and two cases that revised expert expectations.
+- Scale Labs, [*AI4Sci-Bench: Measuring Whether AI Agents Can Do Real Lab Science*](https://labs.scale.com/blog/ai4sci), December 7, 2026. Vendor report with benchmark metrics, audit findings, and case studies.
+- Scale Labs, [AI4Sci-Bench project and protocol](https://labs.scale.com/ai4science), checked December 10, 2026. Includes the optical-mapping walkthrough, controls, verifier description, and task-level results.
+- Scale Labs, [AI4Sci-Bench task set and design limits](https://labs.scale.com/ai4science/tasks), checked December 10, 2026; task counts dated December 1, 2026.
+- Scale Labs, [public AI4Sci-Bench repository](https://github.com/scaleapi/ai4sci-benchmark-public), checked December 10, 2026. Public task/tooling repository; its description says sealed grading files are gated separately.
+
+The diagram compresses one cardiac task into a data-and-decision chain. It does not show every task, model run, raw measurement, or independent validation of the verifier's scientific criteria. The sources are from the benchmark's authors and publisher, and its paper is still a v1 preprint; a pass supports only the checks reported for this benchmark.

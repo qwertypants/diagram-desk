@@ -1,0 +1,77 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Can an AI agent turn raw science data into a result?",
+    "output": ".archify/workflow-when-ai-agents-analyze-raw-science-data-20261210-030000/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "trace-the-task",
+        "label": "Trace the task",
+        "focus": ["lab_input", "agent", "decode", "decide", "analyze", "deliver", "verifier", "accepted"],
+        "note": "Follow the raw input through the consequential choices and into the checks."
+      },
+      {
+        "id": "find-the-boundary",
+        "label": "Find the boundary",
+        "focus": ["deliver", "verifier", "accepted", "rejected"],
+        "note": "A pass supports only the task's checks; controls and claim audits expose limits."
+      }
+    ]
+  },
+  "lanes": [
+    { "id": "input", "label": "Lab task" },
+    { "id": "agent", "label": "Agent analysis" },
+    { "id": "artifact", "label": "Submitted evidence" },
+    { "id": "grading", "label": "Separate verifier and task result" }
+  ],
+  "phases": [
+    { "id": "prepare", "label": "Provide real inputs", "fromCol": 0, "toCol": 0 },
+    { "id": "analyze", "label": "Choose and run the method", "fromCol": 1, "toCol": 3, "variant": "emphasis" },
+    { "id": "verify", "label": "Check the result", "fromCol": 4, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["lab_input", "agent", "decode", "decide", "analyze", "deliver", "verifier", "accepted"],
+  "nodes": [
+    { "id": "lab_input", "lane": "input", "col": 0, "type": "external", "label": "Lab supplies data", "sublabel": "raw recording + requested result" },
+    { "id": "agent", "lane": "agent", "col": 0, "type": "backend", "label": "Agent chooses a method", "sublabel": "domain tools; fixed time budget", "yOffset": 72 },
+    { "id": "decode", "lane": "agent", "col": 1, "type": "backend", "label": "Decode + interpret", "sublabel": "format, orientation, definitions" },
+    { "id": "decide", "lane": "agent", "col": 2, "type": "backend", "label": "Make domain choices", "sublabel": "heart example: tissue outline" },
+    { "id": "analyze", "lane": "agent", "col": 3, "type": "backend", "label": "Compute requested maps", "sublabel": "activation time + APD80" },
+    { "id": "deliver", "lane": "artifact", "col": 4, "type": "messagebus", "label": "Submit files", "sublabel": "results + code + methods" },
+    { "id": "verifier", "lane": "grading", "col": 5, "type": "backend", "label": "Rerun + check", "sublabel": "separate container; sealed limits" },
+    { "id": "accepted", "lane": "grading", "col": 5, "type": "messagebus", "label": "Pass this task", "sublabel": "all named outcome checks pass", "yOffset": 72 },
+    { "id": "rejected", "lane": "grading", "col": 5, "type": "backend", "label": "Reject + classify", "sublabel": "science, contract, or grader issue", "yOffset": 144 }
+  ],
+  "edges": [
+    { "id": "input-agent", "from": "lab_input", "to": "agent", "label": "data + output contract", "variant": "default" },
+    { "id": "agent-decode", "from": "agent", "to": "decode", "label": "inspect the input", "variant": "default" },
+    { "id": "decode-decide", "from": "decode", "to": "decide", "label": "interpreted data", "variant": "default" },
+    { "id": "decide-analyze", "from": "decide", "to": "analyze", "label": "method + parameters", "variant": "emphasis" },
+    { "id": "analyze-deliver", "from": "analyze", "to": "deliver", "label": "results with code", "variant": "default" },
+    { "id": "deliver-verifier", "from": "deliver", "to": "verifier", "variant": "emphasis" },
+    { "id": "verifier-pass", "from": "verifier", "to": "accepted", "label": "checks pass", "variant": "emphasis" },
+    { "id": "verifier-reject", "from": "verifier", "to": "rejected", "label": "check fails", "variant": "security", "role": "branch" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Calibrate before comparing agents",
+      "items": [
+        "The expert reference must pass; shortcuts such as a constant map or default package settings must fail.",
+        "In one cardiac task, all 12 runs decoded and applied definitions, but 5 chose the wrong tissue outline; the other 7 failed a map-smoothness check.",
+        "The strongest listed single-attempt setting passed 73 of 300 attempts (24.3% pass@1); 31 of 100 tasks had no pass across ten settings."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What a pass does not certify",
+      "items": [
+        "A pass means the submitted files met this task's output checks; it is not proof of broad scientific competence.",
+        "Scale reported 15 passing write-ups whose claims contradicted their own files.",
+        "The December 2026 result is a vendor-authored benchmark report and v1 preprint, not an independent evaluation of every scientific workflow."
+      ]
+    }
+  ]
+}

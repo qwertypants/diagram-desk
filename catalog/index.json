@@ -2139,5 +2139,77 @@
       ],
       "scope": "A December 2026 preprint about two model deployments, two harnesses, and SWE-bench Verified under a 30-step real limit; passing hidden tests does not establish patch quality beyond the benchmark."
     }
+  },
+  {
+    "slug": "when-ai-agents-analyze-raw-science-data",
+    "type": "workflow",
+    "title": "Can an AI agent turn raw science data into a result?",
+    "file": "diagrams/when-ai-agents-analyze-raw-science-data.json",
+    "original": [],
+    "lesson": {
+      "summary": "A science-agent benchmark must test the path from real research inputs through domain choices to task-specific, expert-informed outcome checks.",
+      "problem": "An agent can run scientific tools correctly while making a decision that leaves the final analysis wrong or unsupported.",
+      "objectives": [
+        "Explain how an end-to-end science task differs from a benchmark of a specified computation.",
+        "Trace the optical-mapping example from a raw recording through analysis choices and output checks.",
+        "Interpret a benchmark pass rate without treating it as proof of general scientific ability or a fully accurate report."
+      ],
+      "walkthrough": [
+        {
+          "title": "Start from research inputs",
+          "detail": "The task gives raw measurements, a requested result, domain tools, and a stated time budget."
+        },
+        {
+          "title": "Follow consequential choices",
+          "detail": "The agent decodes data and chooses a domain method; in the heart example, a tissue outline conditions the maps computed later."
+        },
+        {
+          "title": "Submit reproducible evidence",
+          "detail": "The agent provides result files, the code that made them, and a methods file."
+        },
+        {
+          "title": "Rerun task-specific checks",
+          "detail": "A separate verifier compares submitted outputs with expert-informed limits; a pass applies only to those checks."
+        }
+      ],
+      "decisions": [
+        "Test from representative inputs when the capability includes choosing the method.",
+        "Calibrate the verifier with a known-good reference and plausible shortcuts before running agents.",
+        "Report pass@1 for attempts separately from whether one or more repeated tries succeeded.",
+        "Audit written claims against the artifacts even when the task grader accepts them."
+      ],
+      "failureModes": [
+        "A low score can reflect a defective or underspecified task rather than scientific failure.",
+        "A wrong upstream data interpretation can invalidate later outputs that look plausible.",
+        "A verifier pass may accept output files while the narrative claims more than those files show.",
+        "A result on a vendor-authored benchmark does not establish broad autonomous research ability."
+      ],
+      "takeaways": [
+        "Evaluate an agent from realistic inputs through consequential domain choices to calibrated outcome checks, then keep the claim within the benchmark that was actually run."
+      ],
+      "references": [
+        {
+          "title": "AI4Sci-Bench: End-To-End Science Tasks for AI Agents",
+          "url": "https://arxiv.org/abs/2612.13502"
+        },
+        {
+          "title": "AI4Sci-Bench: Measuring Whether AI Agents Can Do Real Lab Science",
+          "url": "https://labs.scale.com/blog/ai4sci"
+        },
+        {
+          "title": "AI4Sci Bench project and protocol",
+          "url": "https://labs.scale.com/ai4science"
+        },
+        {
+          "title": "AI4Sci-Bench task set and design limits",
+          "url": "https://labs.scale.com/ai4science/tasks"
+        },
+        {
+          "title": "Public AI4Sci-Bench repository",
+          "url": "https://github.com/scaleapi/ai4sci-benchmark-public"
+        }
+      ],
+      "scope": "Scale Labs reports a December 2026 benchmark built with partner research groups; it measures a curated task set and task-specific output checks, not independent evidence of general autonomous scientific discovery."
+    }
   }
 ]
