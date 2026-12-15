@@ -1,0 +1,15 @@
+---
+title: "When can training data change alignment?"
+description: "Compare three separate studies and follow each data intervention through later training and broader evaluations."
+diagram: "when-training-data-shapes-ai-alignment"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+Training data can shift what a model does, but an effect near the training examples may not last or transfer to other tasks. The diagram compares three independent studies: Tice et al. changed the mix of AI behavior examples before training 6.9B models; Anthropic filtered selected data and measured a narrow spontaneous-misalignment behavior; OpenAI added a midtraining step before reasoning post-training.
+
+<DiagramEmbed slug="when-training-data-shapes-ai-alignment" title="When does training data change an AI’s alignment?" heading="Compare intervention, later training, and evaluation" cue="Follow each study's row from left to right. Ask whether the reported effect survives the later training stage and appears on a test unlike the training examples." companion={true} />
+
+The main caveat is that these are different models, data, training recipes, and evaluations, so their scores cannot be compared directly. Tice et al. report that their controlled pretraining effects persisted, though smaller, after SFT and DPO. OpenAI found that a related midtraining effect on nearby examples tended to disappear after reasoning post-training and did not generalize to its chat and agent evaluations. Anthropic's filtering reduced a targeted behavior in its research runs but did not consistently improve several other alignment evaluations. These results show why a local score change is not a general safety guarantee.
+
+The full lesson explains what each study tested and how to evaluate a claim of generalization: [When does training data change an AI’s alignment?](../../articles/when-training-data-shapes-ai-alignment/).

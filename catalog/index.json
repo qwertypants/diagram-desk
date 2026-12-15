@@ -2211,5 +2211,58 @@
       ],
       "scope": "Scale Labs reports a December 2026 benchmark built with partner research groups; it measures a curated task set and task-specific output checks, not independent evidence of general autonomous scientific discovery."
     }
+  },
+  {
+    "slug": "when-training-data-shapes-ai-alignment",
+    "type": "dataflow",
+    "title": "When does training data change an AI’s alignment?",
+    "file": "diagrams/when-training-data-shapes-ai-alignment.json",
+    "original": [],
+    "lesson": {
+      "summary": "Training-data effects depend on the intervention, later training, and how far the evaluation is from the training examples.",
+      "problem": "A local alignment score change does not show whether an effect survives later training or transfers to more realistic tasks.",
+      "objectives": [
+        "Compare how three studies changed or filtered training data and measured model behavior.",
+        "Explain why a result near a training example may not transfer to a broader evaluation.",
+        "Describe what additional checks support a claim that an alignment intervention generalizes."
+      ],
+      "walkthrough": [
+        {
+          "title": "Compare the data changes",
+          "detail": "Tice et al. upsampled aligned or misaligned AI discourse; Anthropic filtered selected risk categories; OpenAI inserted scenario data at midtraining."
+        },
+        {
+          "title": "Follow later training",
+          "detail": "The studies used different from-scratch pretraining, filtering, or midtraining and post-training recipes, so their results are not a shared experiment."
+        },
+        {
+          "title": "Check transfer",
+          "detail": "Measure the target behavior again after later training and on realistic tasks that differ from the training examples."
+        }
+      ],
+      "caveats": [
+        "Tice et al., Anthropic, and OpenAI used different models, data, training stages, and evaluations; the results cannot be compared as one score scale.",
+        "Anthropic reports an effect on a targeted behavior but no consistent change on several other agentic alignment evaluations.",
+        "A benchmark shift supports a result in the measured setup; it does not guarantee the behavior of a deployed system."
+      ],
+      "takeaways": [
+        "Treat an alignment result as specific to its data, training stage, model, and evaluation; measure again after later training and on realistic, different tasks before claiming general improvement."
+      ],
+      "references": [
+        {
+          "title": "Alignment Pretraining: AI Discourse Causes Self-Fulfilling (Mis)alignment",
+          "url": "https://proceedings.mlr.press/v306/tice26a.html"
+        },
+        {
+          "title": "How far does alignment midtraining generalize?",
+          "url": "https://openai.com/safety-alignment/how-far-does-alignment-midtraining-generalize/"
+        },
+        {
+          "title": "Pretraining Data Can Play a Large Role in Misalignment",
+          "url": "https://alignment.anthropic.com/2026/pretraining-misalignment/"
+        }
+      ],
+      "scope": "A conceptual comparison of three independently authored 2026 studies; their models, datasets, training recipes, and evaluations are not directly comparable, and no result guarantees deployment safety."
+    }
   }
 ]

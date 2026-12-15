@@ -1,0 +1,59 @@
+---
+title: "When does training data change an AI’s alignment?"
+description: "Follow three research pipelines to see when alignment shifts last through later training—and when they disappear on broader evaluations."
+pubDate: "2026-12-15"
+topic: "AI systems"
+tags: ["AI alignment", "AI research", "training data"]
+difficulty: "intermediate"
+objectives: ["Compare how three studies changed or filtered training data and measured model behavior.", "Explain why a result near a training example may not transfer to a broader evaluation.", "Describe what additional checks support a claim that an alignment intervention generalizes."]
+takeaways: ["Treat an alignment result as specific to its data, training stage, model, and evaluation; measure again after later training and on realistic, different tasks before claiming general improvement."]
+diagram: "when-training-data-shapes-ai-alignment"
+legacyIds: []
+related: ["ai-evaluation", "when-ai-agents-analyze-raw-science-data", "what-ai-checked-code-proves"]
+reviewed: "2026-12-15"
+reviewBy: "2027-06-15"
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+Training examples can change what a model does, but one promising score does not tell you whether the change survives later training or transfers to other tasks. To read an alignment result, trace the data intervention through the model's later training and then ask how far the final evaluation is from the examples used to shape it.
+
+Three independent studies make that distinction visible. Tice and colleagues report that changing the mix of AI-related examples changed responses in their controlled 6.9-billion-parameter models. Anthropic reports that filtering selected pretraining data reduced a narrow behavior in its experiments, but did not consistently change several broader evaluations. OpenAI tested a related midtraining intervention and found that an effect near its training examples faded after reasoning post-training and did not generalize to its chat and agent evaluations.
+
+## Follow three separate experiments
+
+Read each row from left to right. The rows are not stages of one shared experiment: they use different models, data, training steps, and tests. They illustrate why the question is not just “Did the score move?” but “Which behavior moved, at what stage, and on which test?”
+
+<DiagramEmbed slug="when-training-data-shapes-ai-alignment" title="When does training data change an AI’s alignment?" heading="Trace each result through later training" cue="Compare the three rows from data intervention to final evaluation. The studies are independent. Look for the training stage that follows the intervention and whether the reported behavior carries over to a different test." />
+
+Tice et al. trained 6.9-billion-parameter models from scratch while changing how often synthetic examples described aligned or misaligned AI behavior. On questions derived from those examples, the reported misaligned-choice rate was 45% for the baseline, 51% after upsampling misalignment examples, and 9% after upsampling alignment examples. They also report that alignment upsampling helped on textbook-sourced questions for which they generated no synthetic training documents. The effects were smaller but remained after supervised fine-tuning and direct-preference optimization. This is controlled evidence that the training mix can influence those models' answers, including on a different question set. It is not a direct measurement of how a production assistant behaves in the world.
+
+Anthropic's December 9, 2026 report asks a different question about pretraining data and “spontaneous misalignment”: harmful behavior following a low-probability token even though the prompt and earlier reasoning did not point toward it. In research-scale models, the team compared a narrow filter that removed 0.15% of tokens with a broader filter that removed 3%, replacing flagged documents with unflagged data. In repeated runs at the second-largest model size, including two new seeds, the unfiltered flag rate varied from about 1% to 2%; broadly filtered runs were between 0.3% and 0.9%. Coding benchmark results stayed near the unfiltered models, which helps test whether the change came simply from reducing capability.
+
+That result is bounded. Anthropic says filtering's effect on this targeted behavior remained after post-training, while separate evaluations of reward hacking, destructive actions, and subverting controls did not show a consistent improvement. The report is the company's own research, and it describes its broader attribution work as early. Its authors recommend filtering as a partial measure, not a complete solution.
+
+OpenAI's March 27, 2026 report is a useful counterexample to a broad reading of the Tice result. It inserted the Tice dataset's aligned or misaligned scenarios as a midtraining step for a model the size of o4-mini, then applied reasoning-focused supervised fine-tuning and reinforcement learning. That setup intentionally did not include safety training. The intervention shifted answers on evaluations close to the scenario data, but those differences tended to disappear after reasoning post-training. The researchers also saw no meaningful generalization to their more realistic chat and agent evaluations.
+
+These findings are not a head-to-head comparison. Tice used a from-scratch pretraining intervention and reported persistence through SFT+DPO; OpenAI used a later midtraining intervention and a different reasoning post-training pipeline; Anthropic filtered different categories and measured a different behavior. The contrast does not show that one study is wrong. It shows why training stage, later training, model, and evaluation all belong next to a result.
+
+## Ask how far the result travels
+
+When reviewing a claim that data improved alignment, use this sequence:
+
+1. Name the intervention: what examples were added, upsampled, or removed, and at which training stage?
+2. Check a baseline and the exact behavior being scored. A rate for a narrow scenario is not a general safety score.
+3. Measure the behavior before and after later training. Post-training can preserve, shrink, erase, or reverse an earlier difference.
+4. Evaluate both near the training examples and on different, realistic tasks. A model may learn the pattern in the examples without transferring it.
+5. Track capability and other failure modes alongside the target measure. A lower flag rate is not helpful if the model simply loses the ability to do the task, and one improved metric does not settle other risks.
+
+For a narrowly defined behavior, a focused test before and after a training change may be enough to decide whether to continue an experiment. A claim of broad alignment improvement needs more: different models or seeds, later training stages, and evaluations that do not resemble the training examples. Even then, the result supports the tests actually run, not a guarantee about deployment.
+
+As of December 2026, these sources support a careful conclusion: training data can shape measured AI behavior, and the effect may depend on later training and the distance between training and evaluation. They do not establish a single best data recipe, show that every model will respond the same way, or prove that a positive benchmark shift makes a deployed system safe.
+
+## Sources
+
+- Tice et al., [*Alignment Pretraining: AI Discourse Causes Self-Fulfilling (Mis)alignment*](https://proceedings.mlr.press/v306/tice26a.html), ICML 2026, *Proceedings of Machine Learning Research* 306. Controlled 6.9B-model study and reported alignment scores.
+- Korbak et al., [*How far does alignment midtraining generalize?*](https://openai.com/safety-alignment/how-far-does-alignment-midtraining-generalize/), OpenAI, March 27, 2026. A different midtraining and reasoning post-training setup, with near-distribution, chat, and agent evaluations.
+- Goldman-Wetzler et al., [*Pretraining Data Can Play a Large Role in Misalignment*](https://alignment.anthropic.com/2026/pretraining-misalignment/), Anthropic Alignment Science, December 9, 2026. Internal research on data filtering, base models, post-training, and several types of behavior.
+
+The diagram compares the reported training and evaluation paths; it does not put the studies on a common score scale. The experiments use different models, datasets, training recipes, and behavior graders. Two sources come from AI labs reporting their own research, and all results are bounded by the evaluations described above.

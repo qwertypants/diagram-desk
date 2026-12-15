@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "When does training data change an AI’s alignment?",
+    "output": ".archify/dataflow-when-training-data-shapes-ai-alignment-20261215-030000/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "Change the data" },
+    { "label": "Train the model" },
+    { "label": "Measure behavior" },
+    { "label": "Train it further" },
+    { "label": "Check transfer" }
+  ],
+  "nodes": [
+    { "id": "tice_data", "type": "external", "label": "AI discourse mix", "sublabel": "aligned vs misaligned docs", "stage": 0, "row": 0, "tag": "Tice et al." },
+    { "id": "tice_train", "type": "backend", "label": "6.9B models", "sublabel": "pretrained from scratch", "stage": 1, "row": 0 },
+    { "id": "tice_base", "type": "backend", "label": "Scenario questions", "sublabel": "base-model choice rate", "stage": 2, "row": 0 },
+    { "id": "tice_later", "type": "backend", "label": "SFT + DPO", "sublabel": "same downstream pipeline", "stage": 3, "row": 0 },
+    { "id": "tice_result", "type": "backend", "label": "Effect persists", "sublabel": "but is dampened", "stage": 4, "row": 0 },
+
+    { "id": "anthropic_data", "type": "external", "label": "Filter risk data", "sublabel": "0.15% narrow; 3% broad", "stage": 0, "row": 1, "tag": "Anthropic" },
+    { "id": "anthropic_train", "type": "backend", "label": "Research models", "sublabel": "pretrain; replace flagged data", "stage": 1, "row": 1 },
+    { "id": "anthropic_base", "type": "backend", "label": "Targeted eval", "sublabel": "spontaneous misalignment", "stage": 2, "row": 1 },
+    { "id": "anthropic_later", "type": "backend", "label": "SL + RL", "sublabel": "standard post-training", "stage": 3, "row": 1 },
+    { "id": "anthropic_result", "type": "backend", "label": "Target persists", "sublabel": "other agentic evals: mixed", "stage": 4, "row": 1 },
+
+    { "id": "openai_data", "type": "external", "label": "230k scenario docs", "sublabel": "about 340M tokens", "stage": 0, "row": 2, "tag": "OpenAI" },
+    { "id": "openai_train", "type": "backend", "label": "Midtrain model", "sublabel": "o4-mini-sized", "stage": 1, "row": 2 },
+    { "id": "openai_base", "type": "backend", "label": "Near / far evals", "sublabel": "scenario, chat, and agent", "stage": 2, "row": 2 },
+    { "id": "openai_later", "type": "backend", "label": "Reasoning SFT + RL", "sublabel": "no safety training", "stage": 3, "row": 2 },
+    { "id": "openai_result", "type": "backend", "label": "Near effect fades", "sublabel": "no broader gain reported", "stage": 4, "row": 2 }
+  ],
+  "flows": [
+    { "id": "tice-data-train", "from": "tice_data", "to": "tice_train", "label": "vary data mix", "variant": "default" },
+    { "id": "tice-train-base", "from": "tice_train", "to": "tice_base", "label": "evaluate before", "variant": "default" },
+    { "id": "tice-base-later", "from": "tice_base", "to": "tice_later", "label": "then post-train", "variant": "default" },
+    { "id": "tice-later-result", "from": "tice_later", "to": "tice_result", "label": "measure again", "variant": "emphasis" },
+
+    { "id": "anthropic-data-train", "from": "anthropic_data", "to": "anthropic_train", "label": "replace flagged data", "variant": "default" },
+    { "id": "anthropic-train-base", "from": "anthropic_train", "to": "anthropic_base", "label": "evaluate before", "variant": "default" },
+    { "id": "anthropic-base-later", "from": "anthropic_base", "to": "anthropic_later", "label": "then post-train", "variant": "default" },
+    { "id": "anthropic-later-result", "from": "anthropic_later", "to": "anthropic_result", "label": "measure again", "variant": "emphasis" },
+
+    { "id": "openai-data-train", "from": "openai_data", "to": "openai_train", "label": "midtrain on examples", "variant": "default" },
+    { "id": "openai-train-base", "from": "openai_train", "to": "openai_base", "label": "evaluate before", "variant": "default" },
+    { "id": "openai-base-later", "from": "openai_base", "to": "openai_later", "label": "then post-train", "variant": "default" },
+    { "id": "openai-later-result", "from": "openai_later", "to": "openai_result", "label": "measure again", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Read the study, not just the headline",
+      "items": [
+        "Tice et al. report 45% baseline, 51% after misalignment upsampling, and 9% after alignment upsampling on their scenario questions.",
+        "Anthropic's broad filter removed 3% of tokens and reduced one target behavior; other alignment evaluations did not consistently improve.",
+        "OpenAI's near-distribution effect tended to disappear after reasoning post-training and did not generalize to its chat and agent evals."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "These rows are not one experiment",
+      "items": [
+        "The studies use different models, datasets, training stages, and behavior measures; their scores are not directly comparable.",
+        "A local benchmark shift is evidence about that setup. It is not a guarantee about a deployed system.",
+        "The studies are by model developers or the dataset authors; results need replication and broader evaluation."
+      ]
+    }
+  ]
+}
