@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "When do a research agent’s gains generalize?",
+    "output": ".archify/dataflow-when-research-agent-gains-generalize-20261217-030000/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "default": { "label": "method flow" },
+        "security": { "label": "sealed transfer" },
+        "dashed": { "label": "feedback loop" }
+      }
+    }
+  },
+  "stages": [
+    { "label": "Start" },
+    { "label": "Revise" },
+    { "label": "Select" },
+    { "label": "Verify" }
+  ],
+  "nodes": [
+    { "id": "starter", "type": "external", "label": "Working method", "sublabel": "task and starter code", "stage": 0, "row": 0 },
+    { "id": "agent", "type": "backend", "label": "Agent edits", "sublabel": "choose a version", "stage": 1, "row": 0 },
+    { "id": "visible", "type": "backend", "label": "Visible check", "sublabel": "development inputs", "stage": 2, "row": 0 },
+    { "id": "submit", "type": "backend", "label": "Final method", "sublabel": "freeze submission", "stage": 2, "row": 1 },
+    { "id": "verify", "type": "security", "label": "Sealed verifier", "sublabel": "run and score once", "stage": 3, "row": 1 },
+    { "id": "hidden", "type": "external", "label": "Hidden inputs", "sublabel": "withheld from agent", "stage": 3, "row": 0 }
+  ],
+  "flows": [
+    { "id": "start-edit", "from": "starter", "to": "agent", "label": "load code", "variant": "default" },
+    { "id": "edit-check", "from": "agent", "to": "visible", "label": "run version", "variant": "default" },
+    { "id": "check-feedback", "from": "visible", "to": "agent", "label": "feedback", "variant": "dashed", "route": "top-channel" },
+    { "id": "check-submit", "from": "visible", "to": "submit", "label": "keep version", "variant": "default" },
+    { "id": "submit-verify", "from": "submit", "to": "verify", "label": "copy code", "variant": "security" },
+    { "id": "hidden-verify", "from": "hidden", "to": "verify", "label": "hidden data", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What crosses the boundary",
+      "items": [
+        "The agent can see development scores and choose another edit.",
+        "Only the submitted method goes to the separate verifier.",
+        "The verifier runs it on hidden inputs once and withholds the score during development."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What the score cannot prove",
+      "items": [
+        "A visible gain may reflect selection on the development inputs.",
+        "A hidden score measures the task’s held-out inputs under the benchmark’s model, harness and budget.",
+        "One bounded run cannot establish open-ended self-improvement."
+      ]
+    }
+  ]
+}

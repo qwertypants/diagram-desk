@@ -1,0 +1,17 @@
+---
+title: "Do research agent gains hold on unseen inputs?"
+description: "Follow an agent’s visible feedback loop into a separate test of the submitted method."
+diagram: "when-research-agent-gains-generalize"
+---
+
+A research agent can keep revising a working method until its visible check improves. RSI-Exam 1.0 asks whether the submitted code also works on inputs withheld during those choices.
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+<DiagramEmbed slug="when-research-agent-gains-generalize" title="When do a research agent’s gains generalize?" heading="Follow the feedback into the final test" cue="Start with the working method, follow the edit and visible check, then trace the final submission into the verifier. Hidden inputs enter the verifier separately." companion={true} />
+
+The return arrow represents another chance to edit after seeing a development score. Once the agent submits, the verifier runs that version on hidden inputs. A high visible score can fall on the hidden set because the agent selected its version using the visible examples.
+
+The study’s score uses task-specific anchors. Zero is the starter, 60 is a reference, and 100 is an upper bound. It is a measure of progress on the benchmark, not a percentage of research tasks solved. The results also depend on the harness, time budget and task design. A hidden test gives evidence about the inputs it covers. Broader claims need other tasks and repeated runs.
+
+The [full lesson](../../articles/when-research-agent-gains-generalize/) walks through a power-distribution example and explains how to keep development feedback separate from final verification.

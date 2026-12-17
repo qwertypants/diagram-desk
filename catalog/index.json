@@ -2264,5 +2264,58 @@
       ],
       "scope": "A conceptual comparison of three independently authored 2026 studies; their models, datasets, training recipes, and evaluations are not directly comparable, and no result guarantees deployment safety."
     }
+  },
+  {
+    "slug": "when-research-agent-gains-generalize",
+    "type": "dataflow",
+    "title": "When do a research agent’s gains generalize?",
+    "file": "diagrams/when-research-agent-gains-generalize.json",
+    "original": [],
+    "lesson": {
+      "summary": "A research agent selects edits using visible feedback. A separate verifier tests the final method on unseen inputs.",
+      "problem": "A higher development score can reflect selection on visible inputs rather than a method that transfers.",
+      "objectives": [
+        "Distinguish development feedback from final verification.",
+        "Interpret a normalized score with task-specific anchors.",
+        "Design a held-out check for a submitted method."
+      ],
+      "walkthrough": [
+        {
+          "title": "Start and revise",
+          "detail": "The agent receives a working method and edits it under a fixed budget."
+        },
+        {
+          "title": "Use visible feedback",
+          "detail": "A development check guides another edit or the choice of a final version."
+        },
+        {
+          "title": "Verify separately",
+          "detail": "A separate verifier executes the submitted code once on hidden inputs."
+        }
+      ],
+      "caveats": [
+        "Public and private tasks are separate from visible and hidden inputs within each task.",
+        "The score is normalized between task-specific anchors and is not a pass rate.",
+        "The study evaluates fixed model and harness combinations under a 12-hour cap."
+      ],
+      "takeaways": [
+        "Freeze the submitted method and test on held-out inputs before claiming that a gain generalizes."
+      ]
+    },
+    "references": [
+      {
+        "title": "RSI-Exam 1.0: Benchmarking Recursive Self-Improvement through Executable Research",
+        "url": "https://arxiv.org/html/2612.12838v1"
+      },
+      {
+        "title": "RSI-Exam project report",
+        "url": "https://rsi-exam.ai/blog-rsi-exam-1.0.html"
+      },
+      {
+        "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+        "url": "https://www.jmlr.org/beta/papers/v11/cawley10a.html"
+      }
+    ],
+    "scope": "RSI-Exam 1.0 is a bounded evaluation of executable methods, not a demonstration of autonomous model self-modification."
   }
 ]

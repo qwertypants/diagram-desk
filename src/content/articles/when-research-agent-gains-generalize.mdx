@@ -1,0 +1,57 @@
+---
+title: "When do a research agent’s gains generalize?"
+description: "A research agent can tune a method against visible feedback. Follow the final code into a sealed test to see what the gain is worth."
+pubDate: "2026-12-17"
+topic: "AI systems"
+tags: ["AI agents", "AI evaluation", "research", "generalization"]
+difficulty: "intermediate"
+objectives:
+  - "Distinguish the feedback used to select a method from the inputs used to grade it."
+  - "Interpret RSI-Exam’s normalized score and its limits."
+  - "Design a check that measures whether an agent’s improvement transfers to unseen inputs."
+takeaways:
+  - "Freeze the submitted method and run it on held-out inputs in a separate verifier. A higher development score alone can reflect selection on those examples."
+diagram: "when-research-agent-gains-generalize"
+legacyIds: []
+reviewed: "2026-12-17"
+reviewBy: "2027-06-17"
+related: ["ai-evaluation", "when-a-budget-cutoff-leaves-a-passing-patch", "when-ai-agents-analyze-raw-science-data"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+A research agent can run experiments for hours and improve the score it sees. Before calling that a better method, run the final code on inputs the agent could not use to choose it. The gap between those two scores is part of the result.
+
+RSI-Exam 1.0, a December 2026 preprint by Ye and colleagues, tests this distinction. Each task starts with a working method. An agent can revise it for up to 12 hours using a check on visible inputs. A separate verifier then executes the submitted method once on hidden inputs. The benchmark measures improvement to a task’s method under that setup. It does not test an AI model rewriting its own weights across generations.
+
+## Follow the code and the feedback
+
+Read the diagram from the starter through the edit and visible check. The check can send feedback into another edit. Follow the submitted method to the separate verifier, where hidden inputs enter only after the agent has finished.
+
+<DiagramEmbed slug="when-research-agent-gains-generalize" title="When do a research agent’s gains generalize?" heading="Trace the feedback and the sealed test" cue="Follow the starter through edits and the visible check. The feedback returns to the agent. Then follow the frozen submission to the verifier, which receives hidden inputs separately." />
+
+The agent chooses which version to keep using the visible check. Repeated choices can favor a version that fits quirks of those inputs. Cawley and Talbot’s 2010 study of model selection describes how optimizing a noisy selection criterion can bias the subsequent performance estimate. Their experiments concern model selection, but the same selection concern helps explain why a research agent needs a separate test.
+
+In one RSI-Exam task, the method corrected power-distribution records using smart-meter voltage readings. The authors report that a Gemini 4 Argon run reached 0.865 on visible instances and 0.857 on hidden instances after 2.2 hours. After further changes to search penalties and weights, the visible score rose to 0.916 while the hidden score ended at 0.848. Both were task-native scores from 0 to 1. The final version looked better on the examples used for selection, yet scored slightly worse on unseen instances from the same generator. The paper contrasts this with a Claude Fable 5.2 run that tested changes on additional simulated instances before keeping them. This is a case study, not evidence that adopting that practice alone causes a higher score.
+
+## Read the score in context
+
+The authors evaluated 19 model and harness combinations on 80 tasks in six domains, with one rollout per combination per task. Thirty-five tasks are public and 45 private. Those task groups are separate from the visible and hidden inputs within a task.
+
+Each task has its own native metric. The authors map the starter to 0, a reference solution to 60, and a justified upper bound to 100. The reference is the stronger of the author’s reference and the best frontier submission used to set the scale. A score of 48.7 is a normalized score, not 48.7% of tasks solved. GPT-6.2 Astra with Codex had the highest mean hidden score, 48.7, in the reported evaluation.
+
+All 19 systems had lower mean scores on hidden than visible inputs. The relative decrease ranged from 8.1% to 20.4%, averaging 14.2% across systems. These are relative decreases in scores, not percentage-point changes in accuracy. The paper reports systems at their highest supported reasoning effort, each with one harness. The result therefore reflects the model, harness, task set and budget together.
+
+## Make the next evaluation harder to misread
+
+For a method you own, keep development inputs available for quick iteration and reserve a representative set for final verification. Save the exact submitted code and have the verifier run it on the reserved inputs. If the code fails its interface or feasibility checks, reject it before scoring. If the hidden result is weak, inspect the gap and start a new development cycle with fresh final test data.
+
+A cheap visible check is still useful for debugging. The extra cost of a sealed run is justified when you need to claim that a selected method transfers. Report the baseline, visible score, hidden score, budget and harness together. Repeated runs and different task samples can help distinguish a stable gain from variation.
+
+The benchmark gives each run one agent in a fixed container and caps it at 12 hours. Its hidden inputs test transfer within the task design. They cannot establish open-ended scientific autonomy, performance on unrelated tasks, or an indefinitely improving model. As of December 2026, the results are an author-reported preprint and need independent replication.
+
+## Sources
+
+- Ye et al., [*RSI-Exam 1.0: Benchmarking Recursive Self-Improvement through Executable Research*](https://arxiv.org/html/2612.12838v1), arXiv v1, December 8, 2026. Sections 3.4–3.5 and 5 describe verification, normalization, and results.
+- RSI-Exam project, [*Do the Improvements of Research Agents Hold on Unseen Data?*](https://rsi-exam.ai/blog-rsi-exam-1.0.html), December 7, 2026. Project report and score table from the benchmark authors.
+- Cawley and Talbot, [*On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation*](https://www.jmlr.org/beta/papers/v11/cawley10a.html), Journal of Machine Learning Research 11, July 2010. Independent work on selection bias.
