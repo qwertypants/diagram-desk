@@ -1,0 +1,17 @@
+---
+title: "How to read the hybrid memory probes"
+description: "Follow two separate interventions to see what an answer depends on."
+diagram: "what-hybrid-model-memory-probes-show"
+---
+
+A hybrid language model can retain context in a per-token attention cache and in a fixed-size state updated as tokens arrive. This diagram shows two ways researchers tested the routes.
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+<DiagramEmbed slug="what-hybrid-model-memory-probes-show" title="What do hybrid model memory probes show?" heading="Compare the two trials" cue="Follow the prompt into the cache and state, then follow the mask and swap to their separate answer checks." companion={true} />
+
+The attention mask prevents later tokens from reading a selected source passage through full attention. The state swap replaces recurrent state with state produced by another prompt. Compare answers with an unchanged run. Some tests combine the interventions. A changed answer can reveal dependence on the route under that intervention.
+
+The December study found that exact copying and instructed language often responded differently in the tested models. A swap can also disturb the model for unrelated reasons. Real-context controls and separate checks on the convolution buffer help interpret the change. The diagram omits that buffer and the interactions between layers.
+
+The [full lesson](../../articles/what-hybrid-model-memory-probes-show/) explains the experiments, their limits and how to adapt the check to an application.

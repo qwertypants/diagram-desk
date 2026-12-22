@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "What do hybrid model memory probes show?",
+    "output": ".archify/dataflow-hybrid-memory-probes-review-20261222/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "memory route"
+        },
+        "security": {
+          "label": "separate trial"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Prompt"
+    },
+    {
+      "label": "Memory"
+    },
+    {
+      "label": "Intervene"
+    },
+    {
+      "label": "Compare"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prompt",
+      "type": "external",
+      "label": "Source prompt",
+      "sublabel": "facts and instructions",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "kv",
+      "type": "backend",
+      "label": "Attention cache",
+      "sublabel": "per-token keys and values",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "state",
+      "type": "backend",
+      "label": "Recurrent state",
+      "sublabel": "fixed-size updates",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "mask",
+      "type": "backend",
+      "label": "Mask source",
+      "sublabel": "block attention to it",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "swap",
+      "type": "backend",
+      "label": "Swap state",
+      "sublabel": "use a donor prompt",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "compare",
+      "type": "security",
+      "label": "Compare outputs",
+      "sublabel": "copy and language",
+      "stage": 3,
+      "row": 0
+    }
+  ],
+  "flows": [
+    {
+      "id": "prompt-kv",
+      "from": "prompt",
+      "to": "kv",
+      "label": "cache tokens",
+      "variant": "default"
+    },
+    {
+      "id": "prompt-state",
+      "from": "prompt",
+      "to": "state",
+      "label": "update state",
+      "variant": "default"
+    },
+    {
+      "id": "kv-mask",
+      "from": "kv",
+      "to": "mask",
+      "label": "mask route",
+      "variant": "default"
+    },
+    {
+      "id": "state-swap",
+      "from": "state",
+      "to": "swap",
+      "label": "swap route",
+      "variant": "default"
+    },
+    {
+      "id": "mask-copy",
+      "from": "mask",
+      "to": "compare",
+      "label": "read output",
+      "variant": "security"
+    },
+    {
+      "id": "swap-language",
+      "from": "swap",
+      "to": "compare",
+      "label": "read output",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Read the experiments",
+      "items": [
+        "The prompt can influence both attention and recurrent memory.",
+        "Masking blocks attention to the source. Swapping replaces state with a real donor state.",
+        "Measure copying and language in each trial against an unchanged run."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Limits of the map",
+      "items": [
+        "The experiments can combine interventions. Both outputs should be checked for each route.",
+        "Some models also retain a short convolution window, omitted here.",
+        "A changed answer shows dependence under that intervention. Disruption can also affect the result."
+      ]
+    }
+  ]
+}

@@ -2317,5 +2317,62 @@
       }
     ],
     "scope": "RSI-Exam 1.0 is a bounded evaluation of executable methods, not a demonstration of autonomous model self-modification."
+  },
+  {
+    "slug": "what-hybrid-model-memory-probes-show",
+    "type": "dataflow",
+    "title": "What do hybrid model memory probes show?",
+    "file": "diagrams/what-hybrid-model-memory-probes-show.json",
+    "original": [],
+    "lesson": {
+      "summary": "Separate attention masks and recurrent-state swaps reveal how tested hybrid models use context.",
+      "problem": "Exact copying and following a language instruction can depend on different memory routes.",
+      "objectives": [
+        "Distinguish a token cache from fixed-size recurrent state.",
+        "Interpret a mask or state swap against realistic controls.",
+        "Test copying and instruction following separately."
+      ],
+      "walkthrough": [
+        {
+          "title": "Follow the prompt",
+          "detail": "The source can influence the attention cache and recurrent state."
+        },
+        {
+          "title": "Intervene separately",
+          "detail": "Mask attention to the source or swap in a state from a donor prompt."
+        },
+        {
+          "title": "Compare the answers",
+          "detail": "Check copying and language against an unchanged run in each trial."
+        }
+      ],
+      "caveats": [
+        "Some models also keep a short convolution window, omitted from the diagram.",
+        "A swap can disrupt computation for reasons unrelated to the target information.",
+        "The preprint studies limited model families and synthetic prompts."
+      ],
+      "takeaways": [
+        "Use realistic controls and test each behavior before attributing it to a memory route."
+      ]
+    },
+    "references": [
+      {
+        "title": "How Hybrid Language Models Use Attention and Recurrent State for In-Context Memory",
+        "url": "https://arxiv.org/html/2612.28608v1"
+      },
+      {
+        "title": "What Attention Recalls and Recurrence Controls in Hybrid Language Models",
+        "url": "https://arxiv.org/html/2609.04434v1"
+      },
+      {
+        "title": "How Linear Attention Remembers",
+        "url": "https://arxiv.org/html/2609.33093v1"
+      },
+      {
+        "title": "A Systematic Analysis of Hybrid Linear Attention",
+        "url": "https://arxiv.org/html/2507.06457v2"
+      }
+    ],
+    "scope": "Conceptual interventions in tested hybrid models. The routes omit convolution and cross-layer interactions."
   }
 ]

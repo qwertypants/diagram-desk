@@ -1,0 +1,64 @@
+---
+title: "What do hybrid model memory probes show?"
+description: "Separate exact copying from global instructions by testing attention and recurrent state one route at a time."
+pubDate: "2026-12-22"
+topic: "AI systems"
+tags: ["language models", "context", "attention", "AI evaluation"]
+difficulty: "intermediate"
+objectives:
+  - "Distinguish a per-token attention cache from a fixed-size recurrent state."
+  - "Explain what a mask or state swap can establish about a model’s answer."
+  - "Design a controlled check for exact recall and instruction following."
+takeaways:
+  - "Test each memory route separately with realistic controls. A change in output shows dependence in that experiment, not a universal storage map."
+diagram: "what-hybrid-model-memory-probes-show"
+legacyIds: []
+reviewed: "2026-12-22"
+reviewBy: "2027-06-22"
+related: ["evidence-grounded-rag", "ai-evaluation", "when-research-agent-gains-generalize"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+A model can repeat a name from a long prompt and answer in French. If it does both, where did the information come from? In a hybrid language model, different parts of the network can carry context in different forms. To find out what an answer depends on, change one route at a time and compare the result with an unchanged run.
+
+A December 2026 preprint by Dubovikov and colleagues tests that idea by intervening on the attention cache, recurrent state and a short convolution buffer. Their experiments suggest that exact copying and broad instructions can depend on different routes in the models tested. The distinction changes with the task and model.
+
+## Follow the two memory routes
+
+A full-attention layer keeps keys and values for individual tokens in a cache. A later token can attend to the entries for an earlier passage. A linear-attention layer updates a fixed-size recurrent state as tokens arrive. That state can carry information forward, but many tokens share it. Some layers also keep a short window of recent inputs for a convolution.
+
+Read the diagram from the prompt to the two memory routes. Follow the upper route to the attention mask and the lower route to the state swap. Compare the outputs of the intervened and original runs. The researchers also combined interventions in some tests.
+
+<DiagramEmbed slug="what-hybrid-model-memory-probes-show" title="What do hybrid model memory probes show?" heading="Trace the separate interventions" cue="Start at the prompt, follow the cache and state routes, then compare the masked and swapped trials with the original answer." />
+
+The chart simplifies the network into two routes. The study also tests the convolution window, and layers interact as they process tokens. The arrows show where the researchers intervene, without assigning a percentage of the answer to either route.
+
+## Change one route at a time
+
+Consider the paper’s counterfactual prompt, which says that France’s capital is Tokyo. A later question asks for France’s capital. The answer can reflect the prompt or the model’s learned association with Paris. In the controlled series, the researchers mask attention to the source line so the later question cannot read that line through full attention. In that setting they replace the recurrent state at the end of the line with state from a different, real prompt. They compare the change in the model’s preference for the two answer tokens with a random perturbation control.
+
+In five controlled series of 1.3-billion-parameter models, the researchers varied the mix of full and linear attention layers. With direct attention to the fact blocked, their control-adjusted state-patch effect fell below half the pure-linear baseline by two full-attention layers. At eight of 24 layers it was 0.05–0.15 of that baseline across the five series. These ratios describe changes in answer-token logit margins, a measure of relative preference. They are not recall accuracy. Layer placement and the number of linear layers changed along with the full-attention count.
+
+The authors also tested open-weight hybrid models. In their prompt experiments, copying a fact or its formatting depended more on attention to the source. In the instruction-tuned models tested with separate state and convolution-buffer swaps, the language of the generated answer followed the recurrent state more closely. Topic and style results varied across models. The result does not mean every fact lives in one place.
+
+## Check the intervention itself
+
+A tempting test is to zero the recurrent buffers and see whether recall survives. The authors found that zeroing both the state and convolution window could harm dictionary retrieval even when swapping in buffers from real prompts preserved it. Matched-size random noise also disrupted some models much more than others. An unusual internal state can change the output for reasons unrelated to the information you meant to remove.
+
+For an illustrative support agent, test an order number and an instruction to answer in French separately. Compare an unchanged prompt with a real-context swap and with a mask on the source. Record both the returned number and the answer language. If a swap produces an empty answer, flag that trial as a failed intervention and inspect the control before interpreting it. The application should still look up and validate the order number before acting on it.
+
+This check needs access to model internals. With a hosted model that exposes only text, test the final behavior on varied prompts and keep the mechanism uncertain. A simple explicit language setting and a separate order lookup may be enough for the application.
+
+## What the evidence leaves open
+
+The study uses synthetic prompts or a single Wikipedia pool. The controlled series have one training run per checkpoint, so the reported intervals do not capture variation across training seeds. The open-weight models cover a limited set of hybrid families. Some longer-context tests found that rebuilding state from the last 5% of a prompt lost the language instruction, while some models retained it. That does not establish a safe truncation rule for an agent.
+
+Earlier work found selective recall in pure linear models, with interference increasing as more facts shared the state. The hybrid results therefore describe how these tested models use memory under particular interventions. As of December 2026, the main study is an arXiv preprint. Test your own model and context lengths before relying on the same split.
+
+## Sources
+
+- Dubovikov, Takáč and Lahlou, [*How Hybrid Language Models Use Attention and Recurrent State for In-Context Memory*](https://arxiv.org/html/2612.28608v1), arXiv v1, December 17, 2026. Sections 3–5 describe interventions, metrics and results, and section 7 lists limitations.
+- Afendulev et al., [*What Attention Recalls and Recurrence Controls in Hybrid Language Models*](https://arxiv.org/html/2609.04434v1), arXiv v1, September 3, 2026. Split-prefill and state swaps provide a related comparison.
+- Lee et al., [*How Linear Attention Remembers*](https://arxiv.org/html/2609.33093v1), arXiv v1, September 27, 2026. Studies selective recall and interference in linear attention.
+- Wang et al., [*A Systematic Analysis of Hybrid Linear Attention*](https://arxiv.org/html/2507.06457v2), arXiv v2, June 24, 2026. Describes the research model series used in the December study.
