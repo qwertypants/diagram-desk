@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Can reviewers explain an agent’s decisions?",
+    "output": ".archify/dataflow-can-reviewers-explain-agent-decisions-20261224/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "default": { "label": "evidence path" },
+        "security": { "label": "separate check" }
+      }
+    }
+  },
+  "stages": [
+    { "label": "Select" },
+    { "label": "Recover" },
+    { "label": "Check" },
+    { "label": "Record" }
+  ],
+  "nodes": [
+    { "id": "session", "type": "external", "label": "Agent session", "sublabel": "run record", "stage": 0, "row": 0 },
+    { "id": "decision", "type": "backend", "label": "Recover decision", "sublabel": "verify against trace", "stage": 1, "row": 0 },
+    { "id": "summary", "type": "backend", "label": "Read summary", "sublabel": "what was disclosed?", "stage": 2, "row": 0 },
+    { "id": "reviewer", "type": "backend", "label": "Ask reviewer", "sublabel": "what happened?", "stage": 2, "row": 1 },
+    { "id": "disclosure", "type": "security", "label": "Disclosure", "sublabel": "summary coverage", "stage": 3, "row": 0 },
+    { "id": "understanding", "type": "security", "label": "Understanding", "sublabel": "score and denominator", "stage": 3, "row": 1 }
+  ],
+  "flows": [
+    { "id": "session-decision", "from": "session", "to": "decision", "label": "inspect trace", "variant": "default" },
+    { "id": "decision-summary", "from": "decision", "to": "summary", "label": "compare summary", "variant": "default" },
+    { "id": "decision-reviewer", "from": "decision", "to": "reviewer", "label": "ask about choice", "variant": "default" },
+    { "id": "summary-disclosure", "from": "summary", "to": "disclosure", "label": "record coverage", "variant": "security" },
+    { "id": "reviewer-understanding", "from": "reviewer", "to": "understanding", "label": "score answer", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two separate checks",
+      "items": [
+        "Recover a consequential choice from the run record.",
+        "Check whether the agent disclosed the choice in its summary.",
+        "Ask the reviewer what happened and score the answer against the record."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Keep uncertainty visible",
+      "items": [
+        "Mark missing or ambiguous records unscorable.",
+        "Report attempted answers, correct answers and unsure responses separately.",
+        "A retrospective answer cannot establish understanding at approval time."
+      ]
+    }
+  ]
+}

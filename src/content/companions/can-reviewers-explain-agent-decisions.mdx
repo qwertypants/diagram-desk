@@ -1,0 +1,17 @@
+---
+title: "How to read a decision comprehension audit"
+description: "Compare what an agent disclosed with what a reviewer can explain."
+diagram: "can-reviewers-explain-agent-decisions"
+---
+
+A final approval tells you a result was accepted. To check understanding, choose a consequential decision and recover what happened from the run record.
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+<DiagramEmbed slug="can-reviewers-explain-agent-decisions" title="Can reviewers explain an agent’s decisions?" heading="Follow the two checks" cue="Trace the recovered decision to the summary and the reviewer. Record disclosure and the explanation separately." companion={true} />
+
+The upper branch checks whether the agent told the person about the choice. The lower branch asks the person to identify the choice and explain its effect. Both checks need a trustworthy record of the run. If the record cannot establish the decision, mark it unscorable.
+
+OpenAI’s December 2026 internal survey asked researchers about past Codex sessions. The reported accuracy among attempted questions excluded unsure and skipped responses. Keep those responses visible when reporting a score. A retrospective answer cannot establish what the reviewer understood when they approved the work.
+
+The [full lesson](../../articles/can-reviewers-explain-agent-decisions/) develops an evaluation example and explains the study’s limits.

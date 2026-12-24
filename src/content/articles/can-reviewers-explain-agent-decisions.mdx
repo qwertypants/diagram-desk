@@ -1,0 +1,63 @@
+---
+title: "Can reviewers explain an agent’s decisions?"
+description: "Measure what a reviewer understands by tracing a consequential choice and scoring the explanation separately from the agent’s summary."
+pubDate: "2026-12-24"
+topic: "AI systems"
+tags: ["human oversight", "AI agents", "evaluation", "research"]
+difficulty: "intermediate"
+objectives:
+  - "Distinguish disclosure, recall and decision quality."
+  - "Interpret a comprehension score using its response denominator."
+  - "Design a trace-based check for a consequential agent decision."
+takeaways:
+  - "Reconstruct a decision from the trace, then measure what the agent disclosed and what the reviewer can explain separately."
+diagram: "can-reviewers-explain-agent-decisions"
+legacyIds: []
+reviewed: "2026-12-24"
+reviewBy: "2027-06-24"
+related: ["agent-judgment-calls", "trace-driven-evaluation", "when-research-agent-gains-generalize"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+An agent delivers a convincing research summary and a person approves it. Could that person explain which design choices produced the result? A useful check samples consequential choices, reconstructs them from the work record and asks the reviewer what happened. Track the agent’s disclosure and the reviewer’s understanding separately.
+
+OpenAI’s December 18, 2026 report describes an internal study of Codex-assisted research. It provides a way to see why a low objection rate can coexist with incomplete understanding. The report measures recall after work has happened, which leaves open what a person knew at the moment of approval.
+
+## Follow one decision
+
+Imagine a research agent removes a category of examples before evaluating a model. The resulting score may answer a different question. An application can retain the run configuration and change history, then require a named reviewer to approve the evaluation population before a costly run.
+
+Read the diagram from the selected session to a trace-supported decision. Follow one branch to the final summary and the other to the reviewer’s answer. Record the two checks independently.
+
+<DiagramEmbed slug="can-reviewers-explain-agent-decisions" title="Can reviewers explain an agent’s decisions?" heading="Trace disclosure and understanding" cue="Start with a decision recovered from the session. Follow the summary and reviewer branches, then compare the two recorded checks." />
+
+The diagram shows a proposed audit workflow that asks for an explanation. OpenAI’s survey used multiple-choice questions. The summary branch asks whether the agent disclosed the choice. The reviewer branch asks whether the person can identify and explain it. Both require a reliable record of what actually happened. A missing or ambiguous trace should be marked unscorable.
+
+## Read the study’s denominators
+
+OpenAI used a prompted classifier on 150,000 internal context windows from April through November 2026, excluding bulk workflows with 40 or more concurrent sessions. A session can span multiple windows. For L2-and-higher decisions in October and November, the authors report that Codex disclosed just under half in its final answer. Researchers later objected to about 6% of those decisions. An absence of objections can also mean the person never noticed the choice.
+
+The comprehension survey asked 94 researchers 540 multiple-choice questions about decisions in their recent Codex sessions. Respondents were unsure 43% of the time. Among the 266 attempted questions, after excluding unsure, don’t-understand and skipped responses, 45% were correct. There were three answer options, giving a random guess a one-in-three chance. The 45% figure describes attempts, and the unanswered questions still matter when assessing coverage.
+
+For decisions respondents rated 7 out of 7 for importance, 9% of responses were unsure and 51% of attempts were correct. The authors describe the latter as a modest difference from the overall attempted score. Importance was rated after the fact. The comparison cannot show that rating a decision important caused better understanding.
+
+## Make an audit actionable
+
+For the example, first compare the evaluation configuration before and after the run. Ask the reviewer which examples were removed and why the choice matters to the score. Check the answer against the recorded configuration and the task’s evaluation plan. Separately check whether the agent’s final summary disclosed the change.
+
+If the reviewer cannot explain a consequential change, pause promotion of the result. Restore the intended population or obtain an explicit decision on a revised evaluation plan, then rerun the affected check. Keep the approval and evidence in application records. A model’s assertion that a person approved the change cannot enforce that approval.
+
+Report the number of sampled decisions, unscorable traces, attempted answers, correct answers and unsure responses. Break out high-impact choices. A small team can start with a handful of high-cost changes and a manual review. Broader sampling gives more coverage at the cost of reviewer time.
+
+Bodkin and colleagues propose independent comprehension audits with gates for failed reviews. That proposal supplies a possible escalation design. It does not establish how much a particular audit reduces errors. A separate randomized study by Herdağdelen and colleagues found that assigned agent preferences shaped analytical choices in one fictional farming task. It tested influence during analysis, a different question from recalling a past choice.
+
+## What remains uncertain
+
+OpenAI studied its own researchers and tools. The classifier can mislabel decisions, the survey was retrospective, and important decisions may receive additional review. The study cannot establish how much people understood during the session or whether these scores predict bad outcomes elsewhere. As of December 2026, use the findings to design a check and validate it on your own work.
+
+## Sources
+
+- OpenAI, [*Staying in the loop: Measuring human oversight of agent-mediated AI research*](https://openai.com/index/human-oversight-of-ai-research/), December 18, 2026. See “From tasks to decisions” and “Oversight of agent-driven decisions.”
+- Bodkin, Sokhansanj and Hadfield, [*Comprehension Audits to Mitigate Risks from Automated AI Research*](https://arxiv.org/html/2610.10064v1), arXiv v1, October 7, 2026. Proposes an independently administered audit.
+- Herdağdelen, Joren and Tamkin, [*Who’s Aligned to Whom? How AI Agents Shape Experts’ Research Judgment Calls*](https://assets.claude.com/519c17a5d23a794e8b6d50a854048d0b61e0d73a.pdf), October 27, 2026. Randomized agent preferences in a causal-inference task.

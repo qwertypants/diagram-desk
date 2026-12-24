@@ -2374,5 +2374,58 @@
       }
     ],
     "scope": "Conceptual interventions in tested hybrid models. The routes omit convolution and cross-layer interactions."
+  },
+  {
+    "slug": "can-reviewers-explain-agent-decisions",
+    "type": "dataflow",
+    "title": "Can reviewers explain an agent’s decisions?",
+    "file": "diagrams/can-reviewers-explain-agent-decisions.json",
+    "original": [],
+    "lesson": {
+      "summary": "Recover a consequential decision and check disclosure and reviewer understanding separately.",
+      "problem": "An approval or low objection rate can conceal gaps in understanding.",
+      "objectives": [
+        "Distinguish disclosure from comprehension.",
+        "Interpret accuracy using the attempted-question denominator.",
+        "Design a trace-based review."
+      ],
+      "walkthrough": [
+        {
+          "title": "Recover the decision",
+          "detail": "Inspect the run record to establish what the agent changed."
+        },
+        {
+          "title": "Check both branches",
+          "detail": "Read the final summary for disclosure and ask the reviewer to explain the choice."
+        },
+        {
+          "title": "Record separate results",
+          "detail": "Score coverage and understanding with explicit denominators."
+        }
+      ],
+      "caveats": [
+        "The proposed workflow is illustrative.",
+        "A missing record is unscorable.",
+        "Retrospective answers cannot establish understanding at approval time."
+      ],
+      "takeaways": [
+        "Sample consequential choices and report disclosure, attempts and correctness separately."
+      ]
+    },
+    "references": [
+      {
+        "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+        "url": "https://openai.com/index/human-oversight-of-ai-research/"
+      },
+      {
+        "title": "Comprehension Audits to Mitigate Risks from Automated AI Research",
+        "url": "https://arxiv.org/html/2610.10064v1"
+      },
+      {
+        "title": "Who’s Aligned to Whom? How AI Agents Shape Experts’ Research Judgment Calls",
+        "url": "https://assets.claude.com/519c17a5d23a794e8b6d50a854048d0b61e0d73a.pdf"
+      }
+    ],
+    "scope": "Illustrative audit workflow. The OpenAI survey used multiple-choice questions after sessions."
   }
 ]
