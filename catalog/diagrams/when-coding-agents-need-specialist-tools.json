@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "When does a coding agent need a specialist?",
+    "output": ".archify/dataflow-specialist-comparison-20261229-030000/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "comparison flow"
+        },
+        "security": {
+          "label": "matched check"
+        },
+        "dashed": {
+          "label": "plain rerun"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Task"
+    },
+    {
+      "label": "Run agents"
+    },
+    {
+      "label": "Score"
+    },
+    {
+      "label": "Investigate"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "task",
+      "type": "external",
+      "label": "Same task",
+      "sublabel": "matched instances",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "coding",
+      "type": "backend",
+      "label": "Coding agent",
+      "sublabel": "chooses its steps",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "specialist",
+      "type": "backend",
+      "label": "Specialist",
+      "sublabel": "tools and fixed steps",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "score",
+      "type": "security",
+      "label": "Shared scorer",
+      "sublabel": "same scoring rule",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "target",
+      "type": "backend",
+      "label": "Targeted rerun",
+      "sublabel": "add tool or procedure",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "plain",
+      "type": "external",
+      "label": "Plain rerun",
+      "sublabel": "no added resource",
+      "stage": 3,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "task-coding",
+      "from": "task",
+      "to": "coding",
+      "label": "run",
+      "variant": "default"
+    },
+    {
+      "id": "task-specialist",
+      "from": "task",
+      "to": "specialist",
+      "label": "run",
+      "variant": "default"
+    },
+    {
+      "id": "coding-score",
+      "from": "coding",
+      "to": "score",
+      "label": "answer",
+      "variant": "security"
+    },
+    {
+      "id": "specialist-score",
+      "from": "specialist",
+      "to": "score",
+      "label": "answer",
+      "variant": "security"
+    },
+    {
+      "id": "score-target",
+      "from": "score",
+      "to": "target",
+      "label": "inspect gap",
+      "variant": "default"
+    },
+    {
+      "id": "score-plain",
+      "from": "score",
+      "to": "plain",
+      "label": "control",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What is matched",
+      "items": [
+        "Both agents receive the same task instances and use the same backbone in the main rerun.",
+        "The scorer applies the same benchmark rules to both answers."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What the rerun tests",
+      "items": [
+        "Add a missing resource or an explicit procedure to the coding agent.",
+        "Compare against a plain rerun on selected cases. The result does not measure all tasks."
+      ]
+    }
+  ]
+}

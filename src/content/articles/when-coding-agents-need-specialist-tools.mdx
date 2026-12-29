@@ -1,0 +1,60 @@
+---
+title: "When does a coding agent need a specialist?"
+description: "Hold the model fixed and trace which tools and steps explain a specialist’s advantage."
+pubDate: "2026-12-29"
+topic: "AI systems"
+tags: ["AI agents", "AI evaluation", "tools", "benchmarking"]
+difficulty: "intermediate"
+objectives:
+  - "Compare agent designs using the same backbone and task instances."
+  - "Distinguish missing resources from steps an agent failed to initiate."
+  - "Design a targeted rerun before investing in a specialist."
+takeaways:
+  - "Test the same model on the same tasks, then add a missing tool or enforced step and compare against a plain rerun."
+diagram: "when-coding-agents-need-specialist-tools"
+legacyIds: []
+related: ["when-research-agent-gains-generalize", "when-ai-agents-analyze-raw-science-data", "ai-evaluation"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+A coding agent can open files, run programs and choose its next step. When a specialist beats it, first ask what the specialist had access to and what its code made it do. A score alone cannot tell you whether to build a new agent or add one useful tool.
+
+Sang and colleagues compared Codex with purpose-built agents on 20 non-coding benchmarks. Their December 25 revision reports a comparison using the same underlying model and matched instances. It offers a way to separate the effects of system design from differences in the model.
+
+## Follow the matched comparison
+
+Read from the task through the two agent paths to the shared scoring rule. Then follow the score gap into a targeted rerun. The rerun adds a resource or procedure to the coding agent and compares it with a plain rerun.
+
+<DiagramEmbed slug="when-coding-agents-need-specialist-tools" title="When does a coding agent need a specialist?" heading="Trace the two paths and the rerun" cue="Start with the same task. Compare the coding and specialist paths at the shared scorer, then follow the gap to a targeted rerun." />
+
+In the study, both paths used GPT-5.6-sol at medium reasoning effort, with one attempt per instance. The authors used the benchmark scorer, checked traces for leaked answers and removed persistently leaking instances from both sides. Other components, including auxiliary models and tools, could still differ. That is part of the design being compared.
+
+The coding agent significantly led on five benchmarks, the specialist led on three, and 12 showed no statistically significant difference. A result without a significant difference does not establish that the systems are equivalent. The benchmarks have different tasks and metrics, so these counts do not form one accuracy score.
+
+## Find the missing step
+
+On OOLONG, questions can require counting categories across many text records. The specialist labeled records individually and counted them in code. The coding agent sometimes read or sampled records instead. A plausible count can miss a category or count only a portion of the input.
+
+Across a selected set of 43 specialist wins on four benchmarks, the authors report that adding the specialists’ procedures let Codex recover 32, compared with 10 in a plain rerun. This is evidence that explicit procedures helped on those selected cases. It is not a 32-of-43 success rate for all tasks, and the interventions differed by benchmark.
+
+Tools can matter too. In another selected comparison, adding relevant graph or chemistry tools recovered 61 of 106 cases, against 33 without the addition. An agent cannot reliably query a database or calculate a chemical property from a resource it cannot access. Conversely, a fixed pipeline can discard information that a coding agent can inspect directly.
+
+## Decide what to build
+
+For a reporting task, keep the model, task cases and scorer fixed. Save each trace. Check whether the system saw the needed evidence, processed every record, and submitted an answer in the expected format. If the failure is a missing database, add read access. If it is incomplete counting, require a script that labels and aggregates all records. Compare the intervention with a plain rerun on the same cases, then test on a broader held-out sample.
+
+The authors report that specialists cost more on 14 of the 20 benchmarks, yet significantly won on only one of those 14. Two other significant specialist wins cost less than Codex. Model costs depend on the configuration and caching assumptions, so measure your own workload before choosing a design.
+
+A simple script is often enough for a fixed, well-defined calculation. A specialist earns its maintenance cost when it supplies important data, tools or repeatable steps that the general loop misses. Keep permissions and resource access in application code.
+
+## What the evidence leaves open
+
+The study is a preprint using selected benchmarks and configurations. It reports a smaller Claude Code comparison as a supplementary check. The authors also note that the EarthBench verdict changes with the answer key and that OOLONG significance depends on the unit of analysis. Trace explanations involve human-reviewed model annotations. These results cannot establish which design will win on a new production workload or over repeated runs. As of December 2026, use them to design a local comparison.
+
+## Sources
+
+- Sang et al., [Generalization Beyond Coding](https://arxiv.org/html/2612.33016v2), arXiv v2, December 25, 2026. Sections 3–4 and Appendix I give the protocol, results and sensitivity checks.
+- Bertsch et al., [Oolong: Evaluating Long Context Reasoning and Aggregation Capabilities](https://arxiv.org/abs/2511.02817), November 2025. Defines the long-context aggregation task.
+- Feng et al., [Earth-Agent: Unlocking the Full Landscape of Earth Observation with Agents](https://arxiv.org/abs/2509.23141), September 2025, ICLR 2026. Describes the domain tools and benchmark.
+- DataSTORM authors, [Deep Research on Large-Scale Databases using Exploratory Data Analysis and Data Storytelling](https://arxiv.org/abs/2604.06474), April 2026. Describes the specialist data-analysis system.

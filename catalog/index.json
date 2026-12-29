@@ -1,5 +1,62 @@
 [
   {
+    "slug": "when-coding-agents-need-specialist-tools",
+    "type": "dataflow",
+    "title": "When does a coding agent need a specialist?",
+    "file": "diagrams/when-coding-agents-need-specialist-tools.json",
+    "original": [],
+    "lesson": {
+      "summary": "Compare a coding agent and specialist on matched tasks, then test the resource or procedure behind a gap.",
+      "problem": "A score gap alone cannot tell you what a specialist contributes.",
+      "objectives": [
+        "Match the model and task instances.",
+        "Trace missing tools and procedures.",
+        "Use a plain rerun as a control."
+      ],
+      "walkthrough": [
+        {
+          "title": "Run matched tasks",
+          "detail": "Compare the coding and specialist agents on the same instances and backbone."
+        },
+        {
+          "title": "Score both answers",
+          "detail": "Apply the same benchmark scorer and inspect the traces."
+        },
+        {
+          "title": "Test the explanation",
+          "detail": "Add the resource or procedure and compare against a plain rerun."
+        }
+      ],
+      "caveats": [
+        "The study compares selected benchmarks and configurations.",
+        "A nonsignificant difference does not establish equivalence.",
+        "Targeted reruns use selected cases."
+      ],
+      "takeaways": [
+        "Test the smallest missing resource or step before building a specialist."
+      ]
+    },
+    "references": [
+      {
+        "title": "Generalization Beyond Coding",
+        "url": "https://arxiv.org/html/2612.33016v2"
+      },
+      {
+        "title": "Oolong",
+        "url": "https://arxiv.org/abs/2511.02817"
+      },
+      {
+        "title": "Earth-Agent",
+        "url": "https://arxiv.org/abs/2509.23141"
+      },
+      {
+        "title": "DataSTORM",
+        "url": "https://arxiv.org/abs/2604.06474"
+      }
+    ],
+    "scope": "Author-reported matched comparisons across 20 selected non-coding benchmarks."
+  },
+  {
     "slug": "what-cellgemma-proves",
     "type": "workflow",
     "title": "What does a CellGemma experiment prove?",

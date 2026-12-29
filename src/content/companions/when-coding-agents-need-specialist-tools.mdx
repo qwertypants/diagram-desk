@@ -1,0 +1,17 @@
+---
+title: "When does a coding agent need a specialist?"
+description: "Trace a matched agent comparison and the test that explains a gap."
+diagram: "when-coding-agents-need-specialist-tools"
+---
+
+A general coding agent can use a shell and choose its own steps. A specialist may have a particular database, tool or procedure built into its workflow. Comparing their final scores alone does not tell you which difference mattered.
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+<DiagramEmbed slug="when-coding-agents-need-specialist-tools" title="When does a coding agent need a specialist?" heading="Follow the matched paths" cue="Start at the shared task, follow both agents to the scorer, then trace the targeted rerun." companion={true} />
+
+The two paths use the same backbone in the main comparison. The scorer applies the benchmark’s rules to both answers. A targeted rerun gives the coding agent a missing resource or an explicit procedure. A plain rerun provides a check on improvement from trying again.
+
+For example, a specialist can label every record before counting categories. A coding agent may sample the records instead. Requiring a complete count can help, but the study selected cases where specialists had already won. Its results do not predict a universal advantage.
+
+The [full lesson](../../articles/when-coding-agents-need-specialist-tools/) explains the reported counts, the limits of significance and how to test the same idea on your own tasks.
