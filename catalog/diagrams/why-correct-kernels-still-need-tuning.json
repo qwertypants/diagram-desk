@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Why does a correct kernel still need tuning?",
+    "output": ".archify/dataflow-kernel-tuning-20261231-030000/reader.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "candidate flow"
+        },
+        "dashed": {
+          "label": "feedback loop"
+        },
+        "security": {
+          "label": "hidden check"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Source"
+    },
+    {
+      "label": "Edit"
+    },
+    {
+      "label": "Measure"
+    },
+    {
+      "label": "Save"
+    },
+    {
+      "label": "Verify"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "type": "external",
+      "label": "Source kernel",
+      "sublabel": "CUDA or Triton",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "edit",
+      "type": "backend",
+      "label": "Target port",
+      "sublabel": "edit and build",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "check",
+      "type": "backend",
+      "label": "Visible check",
+      "sublabel": "test and time",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "saved",
+      "type": "backend",
+      "label": "Best checkpoint",
+      "sublabel": "passing speed gain",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "verify",
+      "type": "security",
+      "label": "Blind verifier",
+      "sublabel": "compare candidates",
+      "stage": 4,
+      "row": 0
+    },
+    {
+      "id": "hidden",
+      "type": "external",
+      "label": "Hidden cases",
+      "sublabel": "boundary shapes",
+      "stage": 4,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "id": "source-edit",
+      "from": "source",
+      "to": "edit",
+      "label": "port",
+      "variant": "default"
+    },
+    {
+      "id": "edit-check",
+      "from": "edit",
+      "to": "check",
+      "label": "run",
+      "variant": "default"
+    },
+    {
+      "id": "check-edit",
+      "from": "check",
+      "to": "edit",
+      "label": "feedback",
+      "variant": "dashed",
+      "route": "top-channel"
+    },
+    {
+      "id": "check-save",
+      "from": "check",
+      "to": "saved",
+      "label": "improve",
+      "variant": "default"
+    },
+    {
+      "id": "saved-verify",
+      "from": "saved",
+      "to": "verify",
+      "label": "candidate",
+      "variant": "security"
+    },
+    {
+      "id": "hidden-verify",
+      "from": "hidden",
+      "to": "verify",
+      "label": "test",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Keep the best passing result",
+      "items": [
+        "The visible harness reports correctness and speed after an edit.",
+        "An improved passing result is saved before another edit can break it."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Verify after the run",
+      "items": [
+        "The verifier checks the final workspace and saved checkpoint when different.",
+        "Hidden boundary cases can reject a visible pass. Speed alone cannot rescue a failure."
+      ]
+    }
+  ]
+}

@@ -1,5 +1,58 @@
 [
   {
+    "slug": "why-correct-kernels-still-need-tuning",
+    "type": "dataflow",
+    "title": "Why does a correct kernel still need tuning?",
+    "file": "diagrams/why-correct-kernels-still-need-tuning.json",
+    "original": [],
+    "lesson": {
+      "summary": "A port becomes useful when a passing kernel is measured, improved and verified on hidden cases.",
+      "problem": "A correct kernel can still be slow or fail on unseen boundary shapes.",
+      "objectives": [
+        "Separate correctness from latency.",
+        "Trace the saved checkpoint and hidden check.",
+        "Interpret relative speed with pass rate."
+      ],
+      "walkthrough": [
+        {
+          "title": "Port the source",
+          "detail": "Build a target kernel from the source and specification."
+        },
+        {
+          "title": "Measure and save",
+          "detail": "Use visible checks and timing to save improvements and guide edits."
+        },
+        {
+          "title": "Verify blind",
+          "detail": "Compare the final workspace and saved candidate on hidden cases."
+        }
+      ],
+      "caveats": [
+        "The study uses one trial per model and task.",
+        "Speed gains are reported on tasks ultimately passed.",
+        "Relative scores depend on the compared systems."
+      ],
+      "takeaways": [
+        "Save a passing version and verify measured improvements on hidden cases."
+      ]
+    },
+    "references": [
+      {
+        "title": "C2A-Kernel-Bench",
+        "url": "https://arxiv.org/html/2612.44332v1"
+      },
+      {
+        "title": "KernelBench",
+        "url": "https://proceedings.mlr.press/v267/ouyang25a.html"
+      },
+      {
+        "title": "CUDA Programming Model",
+        "url": "https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html"
+      }
+    ],
+    "scope": "CUDA/Triton to Ascend 910B3 migration under fixed budgets."
+  },
+  {
     "slug": "when-coding-agents-need-specialist-tools",
     "type": "dataflow",
     "title": "When does a coding agent need a specialist?",

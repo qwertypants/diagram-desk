@@ -1,0 +1,56 @@
+---
+title: "Why does a correct kernel still need tuning?"
+description: "A CUDA-to-Ascend benchmark shows why a passing port is the start of a measured optimization loop."
+pubDate: "2026-12-31"
+topic: "AI systems"
+tags: ["AI agents", "kernels", "performance", "evaluation"]
+difficulty: "intermediate"
+objectives:
+  - "Separate a correct port from a fast port."
+  - "Trace the visible optimization loop and hidden verification."
+  - "Interpret pass rate and relative speed together."
+takeaways:
+  - "Save the best passing kernel, measure changes on the target device, and verify the saved and final candidates on hidden cases."
+diagram: "why-correct-kernels-still-need-tuning"
+legacyIds: []
+related: ["when-a-budget-cutoff-leaves-a-passing-patch", "what-ai-chip-design-tests-prove", "when-coding-agents-need-specialist-tools"]
+---
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+A compute kernel is a small program that runs an operation on an accelerator. A port can produce the right numbers and still spend most of its time moving data or waiting for work to finish. When an agent ports a kernel, keep correctness and speed visible as separate measurements.
+
+C2A-Kernel-Bench asks coding agents to migrate CUDA or Triton operators to Huawei Ascend NPUs. The authors give the agent source code, a mathematical specification, a reference and a starter scaffold. The agent can build, test and profile on target hardware within a fixed time budget. The December 28 preprint reports 115 tasks and ten models.
+
+## Follow the checkpoint
+
+Start with the source kernel and follow the edit to the visible check. The feedback arrow returns timing and correctness information for another edit. Follow the saved candidate to the blind verifier, where hidden cases enter separately.
+
+<DiagramEmbed slug="why-correct-kernels-still-need-tuning" title="Why does a correct kernel still need tuning?" heading="Trace the measured loop" cue="Follow the source into the target port, then the visible check and feedback loop. The saved candidate goes to a verifier with hidden cases." />
+
+The development harness checks benchmark shapes and reports speed and elapsed time. When the agent improves its best passing result, the harness saves a checkpoint. An edit can break the build or slow the kernel down. The checkpoint gives the verifier a candidate to compare with the final workspace if they differ.
+
+After the run, the verifier checks the candidates against the reference and hidden boundary cases, checks the implementation rules, and measures synchronized device latency. It keeps the higher verified score. A visible pass alone can miss a boundary shape that reads outside a buffer.
+
+## Read the speed and coverage together
+
+The four leading agents reached a first correct kernel at a median of 10–23% of their budget. On tasks they ultimately passed, their best kernels were 2.41–4.05 times as fast as their first correct kernels in geometric mean. These are gains relative to each agent’s own starting point, not a speedup across all tasks.
+
+For example, the authors report that GPT-6.3 Astra passed 108 of 115 tasks and scored 91.91 on their normalized speed scale. Gemini Neon passed 112 and scored 72.09. On each task, a verified pass earns the fastest verified latency in the comparison divided by that candidate’s latency. A failure earns zero. Averaging those values over all tasks and multiplying by 100 gives the score. It changes if the set of compared systems changes.
+
+## Apply the check to a port
+
+On a representative operator, first compare outputs with a reference across shapes and data types. Save the passing version. Profile the target device, change one thing such as the data movement schedule, and measure again after warm-up with device synchronization. Keep a change only if it passes and improves the relevant latency. Then run withheld boundary cases before release.
+
+Ascend’s Cube programming guide describes explicit movement through local buffers and computation. CUDA’s programming model describes threads and warps. Those different abstractions help explain why a literal translation may be slow. A library operator may be the simpler choice when it already meets the latency target.
+
+## What the study cannot establish
+
+Each model had one trial per task on the specified hardware and harness. The benchmark selected production operators suitable for comparison, and four tasks lacked hidden cases. The speed gains describe finally passing tasks, which can differ by model. The paper’s H100 comparison also depends on the particular upstream baseline implementation. These results do not establish a general hardware ranking or production reliability. As of December 2026, this is an author-reported preprint.
+
+## Sources
+
+- Zhou, Zhang and Wu, [C2A-Kernel-Bench](https://arxiv.org/html/2612.44332v1), arXiv v1, December 28, 2026. Sections 3–5 describe the protocol, score and results.
+- Ouyang et al., [KernelBench: Can LLMs Write Efficient GPU Kernels?](https://proceedings.mlr.press/v267/ouyang25a.html), ICML 2025. An earlier GPU kernel evaluation.
+- NVIDIA, [CUDA Programming Guide, Programming Model](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html), accessed December 31, 2026.
+- Huawei Ascend, [CANN 9.2 Cube Computation Programming](https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/920/programug/Ascendcopdevg/docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cube_matrix_computation.md), accessed December 31, 2026.

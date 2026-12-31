@@ -1,0 +1,17 @@
+---
+title: "Why does a correct kernel still need tuning?"
+description: "Follow a target-device feedback loop from a first pass to a verified checkpoint."
+diagram: "why-correct-kernels-still-need-tuning"
+---
+
+A kernel runs an operation on an accelerator. A translated kernel can return the right values while taking much longer than necessary. C2A-Kernel-Bench measures the work of porting and tuning on a target NPU.
+
+import DiagramEmbed from "../../components/DiagramEmbed.astro";
+
+<DiagramEmbed slug="why-correct-kernels-still-need-tuning" title="Why does a correct kernel still need tuning?" heading="Follow the feedback and checkpoint" cue="Start with the source, follow the visible check back to the edit, then trace the saved candidate into blind verification." companion={true} />
+
+The visible check gives the agent feedback on correctness and speed. A better passing result is saved so a later edit cannot erase it. At the end, the verifier can compare the final workspace with the saved version using hidden cases. The hidden inputs can expose errors at shapes the agent did not test.
+
+The study’s speed gains compare the first correct kernel with the best one on tasks ultimately passed. They do not measure speed on every task. A pass rate and a speed measure together give a clearer picture.
+
+The [full lesson](../../articles/why-correct-kernels-still-need-tuning/) explains the score and how to test a port on your own hardware.
